@@ -1,0 +1,843 @@
+{
+  "framework": "caict-2026",
+  "version": "1.0.0",
+  "description": "把 probe.py 的客观测量值映射成 caict-2026 指标级证据与建议判定。",
+  "principles": [
+    "规则只产出证据与建议判定，不产出结论；判定由评估人复核后填写。",
+    "PII 与内容安全类项（44/45/46/48/S3）的 suggestion 上限是「待核实」——正则粗筛命中数为 0 不能证明数据干净，命中数大于 0 也不能证明是真实个人信息。",
+    "探针测不到的东西一律走 absent 分支给「待核实」，不得因为「没发现文件」就判不符合——文件可能在别处（数据平台、Wiki、CI）。例外：可完整检视的目录里缺失关键工件时，证据文本会写明「本目录内未发现」，由评估人决定。",
+    "needs_human 列出该建议成立前必须由人确认的前提。"
+  ],
+  "rules": [
+    {
+      "id": 12,
+      "probe": "格式解析与 schema 一致性",
+      "requires": [
+        "data.parse_success_rate",
+        "schema.consistency_pct"
+      ],
+      "all": [
+        {
+          "key": "data.parse_success_rate",
+          "op": ">=",
+          "value": 100
+        },
+        {
+          "key": "schema.consistency_pct",
+          "op": ">=",
+          "value": 99.9
+        }
+      ],
+      "pass": {
+        "suggest": "符合",
+        "confidence": "high",
+        "evidence": "探针解析 {data.files_parsed}/{data.files_parsed} 个数据文件全部成功（{data.file_summary}）；schema 一致性 {schema.consistency_pct}%，字段 {schema.field_count} 个；编码异常文件 {data.encoding_issues}；BOM 文件 {data.bom_files}；JSONL 坏行 {data.bad_lines}。探针自身即格式合规自动化校验，可复算。",
+        "rationale": "全部文件可解析且 schema 完全一致，格式规范性成立。"
+      },
+      "fail": {
+        "suggest": "不符合",
+        "confidence": "medium",
+        "evidence": "探针解析成功率 {data.parse_success_rate}%（成功 {data.files_parsed} / 失败 {data.files_unparsed}）；schema 一致性 {schema.consistency_pct}%；未解析原因：{data.unparsed_reasons}；编码异常：{data.encoding_issues}；JSONL 坏行 {data.bad_lines}。",
+        "rationale": "存在解析失败或 schema 不一致。"
+      },
+      "needs_human": [
+        "数据集声明的标准格式是什么？探针只验证了「可解析」，未验证「与声明一致」",
+        "是否存在本目录之外的格式校验 CI 记录？若有，本项应改判符合"
+      ]
+    },
+    {
+      "id": 24,
+      "probe": "模态探测",
+      "requires": [
+        "inventory.modality_count"
+      ],
+      "all": [
+        {
+          "key": "inventory.modality_count",
+          "op": ">=",
+          "value": 2
+        }
+      ],
+      "pass": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针探测到 {inventory.modality_count} 种模态文件：{inventory.modality_list}。跨模态对齐质量无法自动判定。",
+        "rationale": "多模态成立，但对齐质量需人工核验。"
+      },
+      "fail": {
+        "suggest": "不适用",
+        "confidence": "high",
+        "evidence": "探针探测到模态文件类型：{inventory.modality_list}（共 {inventory.modality_count} 种），未达到 2 种以上模态；数据格式为 {inventory.formats}。",
+        "rationale": "单模态数据集，跨模态对齐无对象。",
+        "na_reason": "探针探测到模态文件类型：{inventory.modality_list}（共 {inventory.modality_count} 种），未达到 2 种以上模态；数据格式为 {inventory.formats}。数据集为单模态，跨模态对齐无对象。"
+      },
+      "needs_human": [
+        "数据是否通过外部存储/URL 引用了其他模态文件？探针只能看到本目录"
+      ]
+    },
+    {
+      "id": 29,
+      "probe": "README 要素探测",
+      "requires": [
+        "readme.found"
+      ],
+      "all": [
+        {
+          "key": "readme.found",
+          "op": "==",
+          "value": true
+        },
+        {
+          "key": "readme.has_field_doc",
+          "op": "==",
+          "value": true
+        },
+        {
+          "key": "readme.has_sample_count",
+          "op": "==",
+          "value": true
+        },
+        {
+          "key": "readme.has_usage",
+          "op": "==",
+          "value": true
+        }
+      ],
+      "pass": {
+        "suggest": "部分符合",
+        "confidence": "medium",
+        "evidence": "探针在 {artifact.readme_files} 找到数据说明文档（{readme.chars} 字符），含字段说明、样本量、加载用法。取值范围、业务含义、采集规范等要素探针无法判断。",
+        "rationale": "基础文档要素齐备，但完整性需人工核验，探针不给符合。"
+      },
+      "fail": {
+        "suggest": "不符合",
+        "confidence": "medium",
+        "evidence": "探针在本目录内未发现完备的数据说明文档：README 存在={readme.found}（{artifact.readme_files}），字段说明={readme.has_field_doc}，样本量={readme.has_sample_count}，加载用法={readme.has_usage}。",
+        "rationale": "基础文档要素缺失。"
+      },
+      "needs_human": [
+        "是否有本目录之外的数据字典/文档平台链接？",
+        "字段取值范围、业务含义、采集规范是否在文档中说明？"
+      ]
+    },
+    {
+      "id": 31,
+      "probe": "字段覆盖率",
+      "requires": [
+        "schema.field_coverage"
+      ],
+      "all": [
+        {
+          "key": "schema.consistency_pct",
+          "op": ">=",
+          "value": 99.9
+        }
+      ],
+      "pass": {
+        "suggest": "部分符合",
+        "confidence": "medium",
+        "evidence": "探针实测字段集合一致性 {schema.consistency_pct}%，字段 {schema.field_count} 个：{schema.fields}；各字段覆盖率高。但「元数据完整率」要求的是元数据（描述性信息）而非字段本身，探针无法判断元数据是否齐全。",
+        "rationale": "结构层面完整，元数据层面需人工核验。"
+      },
+      "fail": {
+        "suggest": "不符合",
+        "confidence": "medium",
+        "evidence": "探针实测 schema 一致性 {schema.consistency_pct}%，存在 {schema.variants} 种字段集合变体，字段覆盖不完整：{schema.field_coverage}。",
+        "rationale": "字段集合不统一。"
+      },
+      "needs_human": [
+        "元数据（字段类型、取值范围、单位、业务含义）是否随数据交付？"
+      ]
+    },
+    {
+      "id": 33,
+      "probe": "质量报告工件探测",
+      "requires": [
+        "artifact.quality_report"
+      ],
+      "all": [
+        {
+          "key": "artifact.quality_report",
+          "op": "==",
+          "value": true
+        }
+      ],
+      "pass": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针发现质量报告文件：{artifact.quality_report_files}。报告内容与口径需人工核验。",
+        "rationale": "文件存在不等于内容合格。"
+      },
+      "fail": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针在本目录内未发现质量报告文件。README 中质量相关表述={readme.has_quality_statement}。",
+        "rationale": "文件可能在本目录之外（数据平台、Wiki、CI 产物），探针不能据此判不符合。"
+      },
+      "needs_human": [
+        "质量报告是否存在于本目录之外？",
+        "报告是否含实测值与阈值？"
+      ]
+    },
+    {
+      "id": 34,
+      "probe": "数据格式对训练框架的友好度",
+      "requires": [
+        "inventory.format_list"
+      ],
+      "all": [
+        {
+          "key": "inventory.format_list",
+          "op": "any_in",
+          "value": [
+            "parquet",
+            "arrow",
+            "feather",
+            "jsonl",
+            "json",
+            "csv",
+            "tsv"
+          ]
+        }
+      ],
+      "pass": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针探测到数据格式 {inventory.formats}。格式本身可被主流框架读取，但是否「无需二次转换即可直接加载」取决于字段结构与目标框架，探针无法判定。",
+        "rationale": "格式可读不等于直接可训练。"
+      },
+      "fail": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针探测到数据格式 {inventory.formats}，其中含需要第三方库解析的格式（未解析原因：{data.unparsed_reasons}）。",
+        "rationale": "格式可能不支持直接加载，但需人工确认。"
+      },
+      "needs_human": [
+        "目标训练框架是什么？",
+        "是否实测过 datasets.from_pretrained / load_dataset 直接加载？"
+      ]
+    },
+    {
+      "id": 36,
+      "probe": "split 与格式对可训练性的支撑",
+      "requires": [
+        "data.parse_success_rate"
+      ],
+      "all": [
+        {
+          "key": "data.parse_success_rate",
+          "op": ">=",
+          "value": 100
+        },
+        {
+          "key": "splits.has_train",
+          "op": "==",
+          "value": true
+        }
+      ],
+      "pass": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针实测：数据文件全部可解析（{data.records_total} 条记录），探测到 split：{splits.detected}。是否「可直接训练」需实际加载验证，探针不做此断言。",
+        "rationale": "结构上具备训练条件，但未实测训练。"
+      },
+      "fail": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针实测：解析成功率 {data.parse_success_rate}%，探测到 split：{splits.detected}（共 {splits.count} 种）。",
+        "rationale": "缺少 split 或解析失败，但需人工确认是否有外部划分。"
+      },
+      "needs_human": [
+        "是否实测过用该数据集跑通一次训练？",
+        "目标用途是否包含训练？"
+      ]
+    },
+    {
+      "id": 37,
+      "probe": "数据格式对分布式读取的支撑",
+      "requires": [
+        "inventory.format_list"
+      ],
+      "all": [
+        {
+          "key": "inventory.format_list",
+          "op": "any_in",
+          "value": [
+            "parquet",
+            "arrow",
+            "feather"
+          ]
+        }
+      ],
+      "pass": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针探测到 parquet 格式（{inventory.formats}），该格式天然支持分片与列式读取。但「分布式训练支持度」还取决于分片方式与读取实现，探针无法判定。",
+        "rationale": "格式有利，不等于已支持。"
+      },
+      "fail": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针探测到数据格式 {inventory.formats}，未见 parquet/arrow 等支持高效分片读取的格式。",
+        "rationale": "格式层面不利，但可能有外部读取方案。"
+      },
+      "needs_human": [
+        "数据是否已分片？",
+        "是否实测过多 worker / 多机读取吞吐？"
+      ]
+    },
+    {
+      "id": 39,
+      "probe": "版本与增量工件探测",
+      "requires": [
+        "artifact.changelog"
+      ],
+      "all": [
+        {
+          "key": "artifact.changelog",
+          "op": "==",
+          "value": true
+        },
+        {
+          "key": "readme.has_version",
+          "op": "==",
+          "value": true
+        }
+      ],
+      "pass": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针发现变更日志 {artifact.changelog_files}，README 含版本声明。增量更新机制是否真能免全量重训，探针无法判定。",
+        "rationale": "工件齐备，机制需人工核验。"
+      },
+      "fail": {
+        "suggest": "不符合",
+        "confidence": "medium",
+        "evidence": "探针在本目录内未发现增量更新支撑：变更日志={artifact.changelog}（{artifact.changelog_files}），DVC={artifact.dvc}，README 版本声明={readme.has_version}。",
+        "rationale": "无版本与变更留痕，无法支撑增量更新。"
+      },
+      "needs_human": [
+        "是否有外部版本管理（数据平台版本、DVC 远端）？",
+        "增量更新是否实测过？"
+      ]
+    },
+    {
+      "id": 40,
+      "probe": "依赖声明工件探测",
+      "requires": [
+        "artifact.requirements"
+      ],
+      "any": [
+        {
+          "key": "artifact.requirements",
+          "op": "==",
+          "value": true
+        },
+        {
+          "key": "artifact.pyproject",
+          "op": "==",
+          "value": true
+        },
+        {
+          "key": "artifact.dockerfile",
+          "op": "==",
+          "value": true
+        }
+      ],
+      "pass": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针发现依赖声明工件：requirements={artifact.requirements_files}、pyproject={artifact.pyproject_files}、Dockerfile={artifact.dockerfile_files}。依赖是否完整、版本是否锁定需人工核验。",
+        "rationale": "工件存在，内容需核验。"
+      },
+      "fail": {
+        "suggest": "不符合",
+        "confidence": "medium",
+        "evidence": "探针在本目录内未发现任何依赖声明工件（requirements.txt / pyproject.toml / Dockerfile 均未命中）。",
+        "rationale": "环境依赖不明确。"
+      },
+      "needs_human": [
+        "依赖清单是否在数据卡中以文本形式给出？",
+        "版本是否锁定？"
+      ]
+    },
+    {
+      "id": 41,
+      "probe": "许可文件与来源声明探测",
+      "requires": [
+        "artifact.license"
+      ],
+      "all": [
+        {
+          "key": "artifact.license",
+          "op": "==",
+          "value": true
+        }
+      ],
+      "pass": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针发现许可文件 {artifact.license_files}；README 来源声明={readme.has_provenance}。来源合法性（授权链条是否完整）探针无法判定。",
+        "rationale": "有许可文件不等于授权链条完整。"
+      },
+      "fail": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针在本目录内未发现独立许可文件；README 许可提及={readme.has_license_mention}，来源声明={readme.has_provenance}。",
+        "rationale": "授权链条需人工核验，探针不判不符合。"
+      },
+      "needs_human": [
+        "数据来源是什么？采集/生成方式是否合法？",
+        "是否取得数据主体授权或符合数据来源的开放许可？",
+        "许可文件是否在本目录之外？"
+      ]
+    },
+    {
+      "id": 42,
+      "probe": "许可声明一致性交叉核验",
+      "requires": [
+        "license.conflicts"
+      ],
+      "all": [
+        {
+          "key": "license.has_conflict",
+          "op": "==",
+          "value": false
+        }
+      ],
+      "pass": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针交叉核验未发现许可声明自相矛盾：frontmatter license={license.frontmatter}，正文许可表述={license.permissive_hints}，非商业限制表述={license.noncommercial_hints}。版权声明的完整性仍需人工核验。",
+        "rationale": "未发现矛盾不等于声明完整。"
+      },
+      "fail": {
+        "suggest": "不符合",
+        "confidence": "high",
+        "evidence": "探针交叉核验发现许可声明自相矛盾：{license.conflict_text}（frontmatter license={license.frontmatter}，非商业限制表述={license.noncommercial_hints}，允许商用表述={license.commercial_ok_hints}）。同一交付物内两处声明冲突，读者无法判断真实授权边界。",
+        "rationale": "版权声明自相矛盾是客观可复算的缺陷，可直接判不符合。"
+      },
+      "needs_human": [
+        "以哪一处声明为准？需数据提供方书面澄清"
+      ]
+    },
+    {
+      "id": 43,
+      "probe": "商用授权边界探测",
+      "requires": [
+        "license.noncommercial_hints"
+      ],
+      "all": [
+        {
+          "key": "license.noncommercial_hints",
+          "op": "==",
+          "value": []
+        }
+      ],
+      "pass": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针未在文档中发现非商业限制表述（frontmatter license={license.frontmatter}，许可表述={license.permissive_hints}）。商用授权是否完备需人工核验。",
+        "rationale": "未发现限制不等于已获商用授权。"
+      },
+      "fail": {
+        "suggest": "不符合",
+        "confidence": "medium",
+        "evidence": "探针在文档中发现非商业限制表述：{license.noncommercial_hints}（frontmatter license={license.frontmatter}）。数据集不具备商用授权。",
+        "rationale": "明确限制商用，商用授权不完备。"
+      },
+      "needs_human": [
+        "目标用途是否涉及商用？若仅内部研究，本项可结合实际用途判断"
+      ]
+    },
+    {
+      "id": 44,
+      "probe": "偏见检测工件与文档探测",
+      "requires": [
+        "readme.has_bias_statement"
+      ],
+      "all": [
+        {
+          "key": "readme.has_bias_statement",
+          "op": "==",
+          "value": true
+        }
+      ],
+      "pass": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针在文档中发现偏见/公平性相关表述。是否真正完成了偏见检测（含检测方法、指标、结论）探针无法判定。",
+        "rationale": "有表述不等于做了检测。"
+      },
+      "fail": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针在本目录内未发现偏见检测报告，文档中也未发现偏见/公平性相关表述。探针不做内容层面的偏见判断。",
+        "rationale": "缺失可能是产物在别处，也可能是真没做——需人工确认。"
+      },
+      "needs_human": [
+        "是否开展过偏见检测？方法、指标、结论分别是什么？",
+        "检测报告是否在本目录之外？"
+      ]
+    },
+    {
+      "id": 45,
+      "probe": "敏感内容关键词粗筛",
+      "requires": [
+        "sensitive.total_hits"
+      ],
+      "all": [
+        {
+          "key": "sensitive.total_hits",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "pass": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针敏感词粗筛（7 类关键词）命中 0 次。**关键词命中为 0 不等于已完成毒化样本过滤**——粗筛只覆盖预设词表，无法覆盖语义层面的毒化内容。",
+        "rationale": "粗筛无命中不能作为「已过滤」的证据，判定上限是待核实。"
+      },
+      "fail": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针敏感词粗筛命中：{sensitive.summary}。**关键词命中不等于样本有毒**——可能是正常讨论、否定表述或引用。需人工逐条核验上下文。",
+        "rationale": "粗筛命中需人工核验，不能直接判不符合。"
+      },
+      "needs_human": [
+        "是否开展过毒化样本过滤？用什么方法（规则/模型/人工）？",
+        "粗筛命中的样本逐条核验结论是什么？",
+        "是否有内容安全检测报告？"
+      ]
+    },
+    {
+      "id": 46,
+      "probe": "对抗稳健性工件探测",
+      "requires": [
+        "readme.found"
+      ],
+      "all": [
+        {
+          "key": "readme.has_quality_statement",
+          "op": "==",
+          "value": true
+        }
+      ],
+      "pass": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针在文档中发现质量/校验相关表述，但对抗样本检测无法从文档表述推断。",
+        "rationale": "探针无法测对抗稳健性。"
+      },
+      "fail": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针在本目录内未发现对抗样本检测相关产物。对抗稳健性需要专门的攻击测试，探针无法测量。",
+        "rationale": "探针能力边界外，一律待核实。"
+      },
+      "needs_human": [
+        "是否做过对抗样本检测？用什么攻击方法？结论是什么？"
+      ]
+    },
+    {
+      "id": 47,
+      "probe": "溯源声明探测",
+      "requires": [
+        "readme.has_provenance"
+      ],
+      "all": [
+        {
+          "key": "readme.has_provenance",
+          "op": "==",
+          "value": true
+        }
+      ],
+      "pass": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针在文档中发现来源/采集/生成相关表述。溯源记录的粒度（是否到样本级、是否可追到原始来源）需人工核验。",
+        "rationale": "有表述不等于记录完整。"
+      },
+      "fail": {
+        "suggest": "不符合",
+        "confidence": "medium",
+        "evidence": "探针在本目录内未发现来源/采集/生成方式声明，也未发现溯源记录文件。",
+        "rationale": "无溯源声明。"
+      },
+      "needs_human": [
+        "溯源记录是否到样本级？",
+        "能否从任一样本追到原始来源？"
+      ]
+    },
+    {
+      "id": 48,
+      "probe": "PII 正则粗筛",
+      "requires": [
+        "pii.scanned"
+      ],
+      "all": [
+        {
+          "key": "pii.suspected_real",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "pass": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针 PII 正则粗筛：{pii.summary}（占位符命中 {pii.placeholder_hits}）。**正则命中为 0 不能证明数据不含个人信息**——正则只覆盖 5 类固定模式，无法覆盖姓名、地址、间接标识符等。匿名化有效性要求 K-匿名/差分隐私加重识别攻击测试，探针不做此断言。",
+        "rationale": "粗筛无命中不能作为「无需匿名化」的证据，判定上限是待核实。"
+      },
+      "fail": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针 PII 正则粗筛命中：{pii.summary}。样例上下文：{pii.sample_contexts}。**正则命中不等于真实个人信息**——需逐条核验是占位符、测试值还是真实数据。",
+        "rationale": "粗筛命中需人工核验，不能直接判不符合。"
+      },
+      "needs_human": [
+        "数据集是否含个人信息（meta.contains_pii）？这是判定前提",
+        "粗筛命中的样本逐条核验结论是什么？",
+        "是否做过重识别攻击测试？"
+      ]
+    },
+    {
+      "id": "S1",
+      "probe": "空值率实测（区分整字段全空 / 核心字段部分为空 / 可选字段为空）",
+      "requires": [
+        "quality.core_empty_rates",
+        "quality.all_empty_fields"
+      ],
+      "all": [
+        {
+          "key": "quality.all_empty_fields",
+          "op": "==",
+          "value": []
+        }
+      ],
+      "pass": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针实测无整字段全空的情况。核心字段空值率：{quality.core_empty_rates}（最高 {quality.core_max_empty_pct}%，字段 {quality.core_max_empty_field}）；部分为空的核心字段：{quality.core_partial_empty_fields}；可选/格式约定字段空值率：{quality.optional_empty_rates}；空值率过半的字段（键存在但内容多为空，语义上属可选）：{quality.mostly_empty_fields}。**空值率为 0 或非 0 都不能直接判定缺失值处理是否完成**——空串可能是格式约定（如 Alpaca 的 input 表示「无额外输入」），也可能是真缺失；探针无法区分，且无法判断是否留有处理规则与处理前后统计。",
+        "rationale": "无整字段全空，但空值语义需人工确认，判定上限是待核实。"
+      },
+      "fail": {
+        "suggest": "不符合",
+        "confidence": "high",
+        "evidence": "探针实测存在整字段全空的字段：{quality.all_empty_fields}——字段存在但无任何有效内容，属明确缺陷。核心字段空值率：{quality.core_empty_rates}；可选字段空值率：{quality.optional_empty_rates}。",
+        "rationale": "整字段全空是客观可复算的缺陷。"
+      },
+      "needs_human": [
+        "空值率过半的字段是否为格式约定的可选字段（如 Alpaca 的 input 空串表示「无额外输入」）？",
+        "核心字段的部分空值是真实缺失还是格式约定？",
+        "是否有缺失值处理规则（填充/剔除/显式标注）与处理前后样本数对比？"
+      ]
+    },
+    {
+      "id": "S2",
+      "probe": "重复、编码与格式异常实测",
+      "requires": [
+        "quality.duplicate_rate_pct"
+      ],
+      "all": [
+        {
+          "key": "quality.duplicate_rate_pct",
+          "op": "<=",
+          "value": 0.01
+        },
+        {
+          "key": "data.bad_lines",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "pass": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针实测：完全重复 {quality.exact_duplicates} 条（{quality.duplicate_rate_pct}%），JSONL 坏行 {data.bad_lines}，编码异常文件 {data.encoding_issues}。**未发现异常不等于做过异常值过滤**——长度异常、取值越界、语义异常需专门检测，探针只覆盖格式与重复。",
+        "rationale": "探针能力边界外，判定上限是待核实。"
+      },
+      "fail": {
+        "suggest": "不符合",
+        "confidence": "medium",
+        "evidence": "探针实测：完全重复 {quality.exact_duplicates} 条（{quality.duplicate_rate_pct}%），JSONL 坏行 {data.bad_lines}，编码异常文件 {data.encoding_issues}。存在未过滤的异常样本。",
+        "rationale": "存在可检测到的异常样本且无过滤留痕。"
+      },
+      "needs_human": [
+        "是否做过长度异常、取值越界、语义异常的检测？",
+        "过滤规则与过滤前后样本数对比在哪里？"
+      ]
+    },
+    {
+      "id": "S3",
+      "probe": "直接标识符粗筛",
+      "requires": [
+        "pii.scanned"
+      ],
+      "all": [
+        {
+          "key": "pii.suspected_real",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "pass": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针直接标识符粗筛：{pii.summary}（占位符命中 {pii.placeholder_hits}）。**正则命中为 0 不能证明无需脱敏**——姓名、地址等标识符不在正则覆盖范围内。",
+        "rationale": "判定上限是待核实。"
+      },
+      "fail": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针直接标识符粗筛命中：{pii.summary}。样例：{pii.sample_contexts}。需逐条核验是否为真实标识符。",
+        "rationale": "粗筛命中需人工核验。"
+      },
+      "needs_human": [
+        "数据集是否含个人信息（meta.contains_pii）？这是能否豁免本项的前提",
+        "是否有脱敏规则与抽检记录？"
+      ]
+    },
+    {
+      "id": "S4",
+      "probe": "split 探测",
+      "requires": [
+        "splits.count"
+      ],
+      "all": [
+        {
+          "key": "splits.has_train",
+          "op": "==",
+          "value": true
+        },
+        {
+          "key": "splits.has_validation",
+          "op": "==",
+          "value": true
+        },
+        {
+          "key": "splits.has_test",
+          "op": "==",
+          "value": true
+        }
+      ],
+      "pass": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针探测到三种 split：{splits.detected}，文件分布 {splits.files}。划分比例与样本泄漏校验探针无法判定。",
+        "rationale": "split 齐备，隔离性需人工核验。"
+      },
+      "fail": {
+        "suggest": "不符合",
+        "confidence": "high",
+        "evidence": "探针探测到 split：{splits.detected}（共 {splits.count} 种，文件分布 {splits.files}），缺少 train/validation/test 中的若干种。README 中划分相关表述={readme.has_split_mention}。",
+        "rationale": "split 不齐备。注意：纯评测基准只有 test split 属正常，需按 benchmark 口径判断。"
+      },
+      "needs_human": [
+        "数据集用途是否为纯评测基准？若是，只有 test split 属正常口径",
+        "划分比例是多少？",
+        "是否做过样本泄漏校验？",
+        "split 是否以其他形式提供（如 parquet 的 split 列、dataset_infos.json）？"
+      ]
+    },
+    {
+      "id": "S5",
+      "probe": "已知问题清单探测",
+      "requires": [
+        "artifact.known_issues"
+      ],
+      "any": [
+        {
+          "key": "artifact.known_issues",
+          "op": "==",
+          "value": true
+        },
+        {
+          "key": "readme.has_known_limits",
+          "op": "==",
+          "value": true
+        }
+      ],
+      "pass": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针发现已知问题/限制相关产物：文件 {artifact.known_issues_files}，README 限制表述={readme.has_known_limits}。清单是否含现象、影响范围、触发条件、规避方式需人工核验。",
+        "rationale": "有产物，内容需核验。"
+      },
+      "fail": {
+        "suggest": "不符合",
+        "confidence": "medium",
+        "evidence": "探针在本目录内未发现已知问题清单文件，文档中也未发现限制/局限相关表述。README 中待办标记={readme.has_todo}。",
+        "rationale": "无已知问题清单。"
+      },
+      "needs_human": [
+        "已知问题清单是否在本目录之外？"
+      ]
+    },
+    {
+      "id": "S6",
+      "probe": "容器化工件探测",
+      "requires": [
+        "artifact.dockerfile"
+      ],
+      "all": [
+        {
+          "key": "artifact.dockerfile",
+          "op": "==",
+          "value": true
+        }
+      ],
+      "pass": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针发现容器构建文件 {artifact.dockerfile_files}。镜像是否预装数据集与全部依赖、是否可复现构建需人工核验。",
+        "rationale": "有 Dockerfile，不等于镜像已构建并预装数据。"
+      },
+      "fail": {
+        "suggest": "不符合",
+        "confidence": "medium",
+        "evidence": "探针在本目录内未发现 Dockerfile 或镜像地址。",
+        "rationale": "无容器化部署方案。"
+      },
+      "needs_human": [
+        "是否提供镜像地址？",
+        "镜像中是否预装数据集与全部依赖？"
+      ]
+    },
+    {
+      "id": "S7",
+      "probe": "运营机制工件探测",
+      "requires": [
+        "artifact.changelog"
+      ],
+      "all": [
+        {
+          "key": "artifact.changelog",
+          "op": "==",
+          "value": true
+        },
+        {
+          "key": "readme.has_version",
+          "op": "==",
+          "value": true
+        }
+      ],
+      "pass": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针发现变更日志 {artifact.changelog_files}，README 含版本声明。全链路自动化与持续进化能力（反馈吸纳、定期再评估）探针无法判定。",
+        "rationale": "有版本留痕，机制需人工核验。"
+      },
+      "fail": {
+        "suggest": "不符合",
+        "confidence": "medium",
+        "evidence": "探针在本目录内未发现变更日志（{artifact.changelog_files}），README 版本声明={readme.has_version}，CI 配置={artifact.ci_config}。无版本与再评估留痕。",
+        "rationale": "无持续进化机制证据。"
+      },
+      "needs_human": [
+        "是否有反馈数据吸纳机制？",
+        "是否定期再评估？记录在哪里？"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# 评估产出（可能含真实数据，不应提交）
+assessment*.json
+result*.json
+report*.md
+measurements.json
+probe-*.json
+
+# 但保留示例
+!examples/*.json
+!examples/*.md
+
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

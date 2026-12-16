@@ -1,0 +1,900 @@
+{
+  "id": "caict-2026",
+  "name": "中国信通院《人工智能高质量数据集建设指南（2026 年）》就绪度评估",
+  "short_name": "信通院 2026",
+  "version": "1.0.0",
+  "source": {
+    "title": "人工智能高质量数据集建设指南（2026 年）",
+    "publisher": "中国信息通信研究院",
+    "date": "2026-12",
+    "locator": "表 3（PDF 第 54–58 页 / 印刷页码 48–52）、表 4（PDF 第 52–55 页）",
+    "note": "表 3 原文标注为（部分），序号编到 48 但缺 38，实有 47 项；使用时不得自行补号或造项"
+  },
+  "missing_ids": [
+    38
+  ],
+  "disclaimer": "等级锚点映射、补充检查项与否决项为操作化映射，非信通院发布口径；未采用加权总分。",
+  "levels": [
+    {
+      "level": 0,
+      "name": "L0 原始级",
+      "en": "Not Ready",
+      "definition": "数据为原始采集状态，未进行任何面向 AI 应用的系统化加工处理。该等级数据集仅适用于数据归档保存，不满足模型训练的基本技术可行性要求。",
+      "applicable_boundary": "仅适用于数据归档存档。"
+    },
+    {
+      "level": 1,
+      "name": "L1 基础级",
+      "en": "Minimally Ready",
+      "definition": "数据集已完成基础数据治理，包括缺失值处理、异常值过滤、格式统一转换、个人标识脱敏等，并提供基础的数据说明文档。该等级数据集可支持小规模实验和概念验证，但不具备完整的元数据描述和标准化接口。",
+      "applicable_boundary": "适用于小规模实验、概念验证、内部探索性研究。"
+    },
+    {
+      "level": 2,
+      "name": "L2 规范级",
+      "en": "Moderately Ready",
+      "definition": "数据集文档完备、标注规范、元数据齐全，已完成标注质量检验，版权声明与溯源记录完整。该等级数据集可被第三方独立理解和使用，适用于行业通用模型的微调与评测，现行的语料库通常已达到这一级别。",
+      "applicable_boundary": "适用于行业通用模型微调与评测。"
+    },
+    {
+      "level": 3,
+      "name": "L3 优效级",
+      "en": "Highly Ready",
+      "definition": "在 L2 基础上，预设训练/验证/测试集分层划分且测试集严格隔离，原生支持主流深度学习框架直接加载，提供标准化数据加载 API，提供典型用例说明和已知问题清单，支持分布式训练场景下的高效数据读取，完成偏见检测、毒化样本过滤和对抗样本检测。同时，数据集具备较为完整的推理链标注，包含一定类型和数量的边缘场景样本，此类数据集已实现场景精准适配与工程高效集成，可零摩擦接入生产级模型训练与部署。",
+      "applicable_boundary": "适用于生产级模型训练与部署。"
+    },
+    {
+      "level": 4,
+      "name": "L4 卓越级",
+      "en": "Optimally Ready",
+      "definition": "在 L3 基础上，数据集具备全链路自动化与持续进化能力。支持增量更新机制，无需全量重新训练即可保持模型效果连续性，提供容器化部署方案且镜像中预装数据集及全部依赖环境，思维链完整性经专家验证通过，数据集具备向关联场景迁移的泛化能力。该等级适用于关键业务系统及高可靠性要求场景。",
+      "applicable_boundary": "适用于关键业务系统、高可靠性要求场景。"
+    }
+  ],
+  "dimensions": [
+    {
+      "id": "scene",
+      "name": "场景适配就绪度",
+      "order": 1
+    },
+    {
+      "id": "task-fit",
+      "name": "AI 任务适配就绪度",
+      "order": 2
+    },
+    {
+      "id": "model-interaction",
+      "name": "模型交互就绪度",
+      "order": 3
+    },
+    {
+      "id": "knowledge-density",
+      "name": "知识密度就绪度",
+      "order": 4
+    },
+    {
+      "id": "deliverable",
+      "name": "交付可理解就绪度",
+      "order": 5
+    },
+    {
+      "id": "ready-to-use",
+      "name": "即时可用就绪度",
+      "order": 6
+    },
+    {
+      "id": "compliance",
+      "name": "合规可信就绪度",
+      "order": 7
+    }
+  ],
+  "indicators": [
+    {
+      "id": 1,
+      "dimension": "scene",
+      "name": "场景说明",
+      "definition": "数据集元数据中是否明确声明适配的 AI 应用场景，且场景描述粒度达到可独立复现的程度",
+      "evidence_hints": "元数据 `scene` 字段、说明文档场景章节",
+      "common_pitfalls": "只写\"可用于大模型训练\"，无场景枚举",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": ""
+    },
+    {
+      "id": 2,
+      "dimension": "scene",
+      "name": "任务类型明确性",
+      "definition": "是否明确声明了数据集支持的 AI 任务类型（如分类、目标检测、语义分割、文本生成、问答、推理、时序预测等），且任务类型与数据模态匹配",
+      "evidence_hints": "任务标签表、标注规范",
+      "common_pitfalls": "声明了任务但模态对不上（如声称支持视频理解，实为抽帧图）",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": ""
+    },
+    {
+      "id": 3,
+      "dimension": "scene",
+      "name": "核心场景覆盖度",
+      "definition": "数据集是否覆盖了目标应用场景中高频出现、业务价值最高的核心场景与典型任务，核心场景样本在数据集中的占比应能够支撑模型对主要业务场景的有效学习",
+      "evidence_hints": "场景-样本量分布表",
+      "common_pitfalls": "只有总体量，没有核心/边缘分布",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": ""
+    },
+    {
+      "id": 4,
+      "dimension": "scene",
+      "name": "边缘场景覆盖度",
+      "definition": "是否包含目标场景的边界条件、异常状态、低频事件样本，长尾类别样本的类型和数量能够支撑模型对边界条件和低频事件的识别能力",
+      "evidence_hints": "长尾类别清单、异常样本抽样记录",
+      "common_pitfalls": "边缘场景被裁剪为\"下期补充\"",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": "补充边界条件、异常状态、低频事件样本，给出长尾类别的类型与数量清单"
+    },
+    {
+      "id": 5,
+      "dimension": "scene",
+      "name": "场景覆盖声明完整度",
+      "definition": "数据集说明文档是否明确声明覆盖的场景清单及各场景样本分布",
+      "evidence_hints": "说明文档场景清单表",
+      "common_pitfalls": "文档与实际数据不一致（版本不同步）",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": ""
+    },
+    {
+      "id": 6,
+      "dimension": "scene",
+      "name": "场景迁移适配性",
+      "definition": "样本特征空间应覆盖目标场景与关联场景共享的基础特征",
+      "evidence_hints": "特征清单、跨场景复用记录",
+      "common_pitfalls": "只做单场景，未考虑迁移",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": ""
+    },
+    {
+      "id": 7,
+      "dimension": "task-fit",
+      "name": "任务对应性",
+      "definition": "数据样本是否能够建立与目标 AI 任务之间的显式映射关系，使模型能够识别任务输入空间、输出空间及其映射关系",
+      "evidence_hints": "样本字段映射表",
+      "common_pitfalls": "靠经验拼 prompt，无显式输入输出约定",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": ""
+    },
+    {
+      "id": 8,
+      "dimension": "task-fit",
+      "name": "任务指令完备性",
+      "definition": "数据是否完整覆盖目标任务所需的输入变量、监督信号、约束条件、目标变量及评价信息，避免因关键任务要素缺失导致数据无法构成完整的学习样本",
+      "evidence_hints": "任务要素清单",
+      "common_pitfalls": "缺约束条件或评价信息",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": ""
+    },
+    {
+      "id": 9,
+      "dimension": "task-fit",
+      "name": "反例覆盖度",
+      "definition": "是否提供与正样本形成判别关系的错误样本、失败样本、反事实样本、拒答样本等，用于学习任务边界、错误模式及异常决策模式",
+      "evidence_hints": "反例/拒答样本集",
+      "common_pitfalls": "只有正样本，模型学不会边界",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": ""
+    },
+    {
+      "id": 10,
+      "dimension": "task-fit",
+      "name": "行为轨迹完整性",
+      "definition": "是否能够完整记录任务执行过程中任务目标、环境状态/观测、行为决策、具体动作及执行结果等关键节点",
+      "evidence_hints": "轨迹字段清单",
+      "common_pitfalls": "只记结果不记中间决策",
+      "na_eligible": true,
+      "na_condition": "目标 AI 任务不是过程型任务（非 Agent / 多步骤决策 / 具身 / 自动驾驶），数据集为静态语料",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": ""
+    },
+    {
+      "id": 11,
+      "dimension": "task-fit",
+      "name": "工具调用可执行性",
+      "definition": "针对需要调用外部工具、API 或软件环境的 AI 任务，是否包含完整的工具定义、调用参数、参数取值、调用顺序及返回结果等必要信息",
+      "evidence_hints": "工具 schema、调用样例",
+      "common_pitfalls": "缺参数取值范围或返回结果",
+      "na_eligible": true,
+      "na_condition": "目标 AI 任务不涉及外部工具、API 或软件环境调用",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": ""
+    },
+    {
+      "id": 12,
+      "dimension": "model-interaction",
+      "name": "格式规范性",
+      "definition": "数据格式是否符合声明的标准格式且通过格式合规自动化校验",
+      "evidence_hints": "格式校验脚本、CI 结果",
+      "common_pitfalls": "声明 JSONL 实为 JSON 数组",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": "接入格式合规自动校验（脚本 + CI），固定声明格式并留校验报告"
+    },
+    {
+      "id": 13,
+      "dimension": "model-interaction",
+      "name": "模型输入适配度",
+      "definition": "数据是否按照目标模型的输入要求进行组织，使数据能够直接映射为模型可处理的输入",
+      "evidence_hints": "加载脚本、tokenizer 对齐记录",
+      "common_pitfalls": "需二次转换才能喂给模型",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": ""
+    },
+    {
+      "id": 14,
+      "dimension": "model-interaction",
+      "name": "模型输出对应性",
+      "definition": "是否建立模型输入与目标输出之间稳定的输出关系，使模型输出空间、标签空间或目标行为能够与输入样本一一对应或按规则对应",
+      "evidence_hints": "标签与输入对齐表",
+      "common_pitfalls": "多标签样本对应关系缺失",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": ""
+    },
+    {
+      "id": 15,
+      "dimension": "model-interaction",
+      "name": "模型-数据动态关联性",
+      "definition": "数据是否支持模型根据当前任务、查询、状态或推理需求进行动态数据选择、检索和组合，而非仅支持静态批量读取",
+      "evidence_hints": "检索/选样模块、API 能力",
+      "common_pitfalls": "只有静态全量读取",
+      "na_eligible": true,
+      "na_condition": "目标用途为静态批量训练/评测，不含检索增强、动态选样或在线服务",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": ""
+    },
+    {
+      "id": 16,
+      "dimension": "model-interaction",
+      "name": "多轮交互验证性",
+      "definition": "针对多轮对话、Agent、多步骤决策等交互式 AI 任务，数据是否能够关联各轮交互中的任务状态、输入、模型响应、行为及反馈，并提供可用于判断单轮交互和整体任务完成情况的验证依据",
+      "evidence_hints": "多轮会话记录、验证依据字段",
+      "common_pitfalls": "无任务级完成判定依据",
+      "na_eligible": true,
+      "na_condition": "目标 AI 任务非交互式（非多轮对话 / Agent / 多步骤决策）",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": ""
+    },
+    {
+      "id": 17,
+      "dimension": "model-interaction",
+      "name": "推理过程可验证性",
+      "definition": "对复杂推理任务，数据是否包含可用于验证推理过程的中间状态、关键步骤、约束条件、证明信息等",
+      "evidence_hints": "推理链字段",
+      "common_pitfalls": "只存最终答案",
+      "na_eligible": true,
+      "na_condition": "目标 AI 任务不涉及复杂推理",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": ""
+    },
+    {
+      "id": 18,
+      "dimension": "model-interaction",
+      "name": "Agent 轨迹完整性",
+      "definition": "是否形成可解析的 Agent Trajectory，至少能够关联任务目标、环境观察、模型决策、工具调用/动作及执行结果，形成连续任务轨迹",
+      "evidence_hints": "trajectory 文件、解析器",
+      "common_pitfalls": "轨迹断裂或格式不统一",
+      "na_eligible": true,
+      "na_condition": "目标 AI 任务不是 Agent 任务",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": ""
+    },
+    {
+      "id": 19,
+      "dimension": "model-interaction",
+      "name": "环境状态关联性",
+      "definition": "对 Agent、机器人、自动驾驶等交互式任务，是否记录行为发生时的环境变量，并与具体行动建立时间或事件关联",
+      "evidence_hints": "时序/事件表",
+      "common_pitfalls": "环境变量与动作时间未对齐",
+      "na_eligible": true,
+      "na_condition": "目标 AI 任务不是 Agent / 机器人 / 自动驾驶等交互式任务",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": ""
+    },
+    {
+      "id": 20,
+      "dimension": "model-interaction",
+      "name": "人机反馈数据完备性",
+      "definition": "是否包含人工偏好、排序、评分、纠错、修改、拒绝等人机反馈信号，支持监督微调、偏好优化或人机协同学习",
+      "evidence_hints": "反馈表、标注平台记录",
+      "common_pitfalls": "有纠错记录但无结构化偏好信号",
+      "na_eligible": true,
+      "na_condition": "目标用途不含监督微调、偏好优化或人机协同学习（如纯预训练语料）",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": ""
+    },
+    {
+      "id": 21,
+      "dimension": "knowledge-density",
+      "name": "知识结构化程度",
+      "definition": "数据集是否与领域知识图谱建立了实体链接、关系映射、属性对齐等结构化关联",
+      "evidence_hints": "本体/图谱映射文件",
+      "common_pitfalls": "关系未映射，只做实体链接",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": ""
+    },
+    {
+      "id": 22,
+      "dimension": "knowledge-density",
+      "name": "推理关系标注",
+      "definition": "是否包含样本间的因果关系、逻辑推理链、决策路径等结构化标注",
+      "evidence_hints": "关系标注字段",
+      "common_pitfalls": "因果关系缺失",
+      "na_eligible": true,
+      "na_condition": "目标 AI 任务不涉及推理能力训练",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": ""
+    },
+    {
+      "id": 23,
+      "dimension": "knowledge-density",
+      "name": "上下文完整性",
+      "definition": "样本是否保留了原始采集场景中的上下文信息，如对话历史、时间序列前后窗口、空间邻域信息",
+      "evidence_hints": "上下文还原能力测试",
+      "common_pitfalls": "样本被切碎后上下文丢失",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": ""
+    },
+    {
+      "id": 24,
+      "dimension": "knowledge-density",
+      "name": "跨模态对齐",
+      "definition": "多模态数据是否建立了模态间的语义对齐关系",
+      "evidence_hints": "对齐标注、对齐质量抽检",
+      "common_pitfalls": "多模态只是堆在一起，无对齐",
+      "na_eligible": true,
+      "na_condition": "数据集为单模态（不含 2 个及以上模态）",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": ""
+    },
+    {
+      "id": 25,
+      "dimension": "knowledge-density",
+      "name": "思维链完整性",
+      "definition": "是否包含完整的思维链（CoT）或推理过程标注，且推理步骤的逻辑完备性经专家验证通过",
+      "evidence_hints": "CoT 字段 + 专家验证记录",
+      "common_pitfalls": "有 CoT 但无专家验证（影响 L4）",
+      "na_eligible": true,
+      "na_condition": "目标 AI 任务不涉及思维链/推理过程训练",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": "补齐 CoT/推理过程标注，并由独立领域专家验证推理步骤逻辑完备性并留记录"
+    },
+    {
+      "id": 26,
+      "dimension": "knowledge-density",
+      "name": "标注精度",
+      "definition": "标注粒度是否达到任务需求的可操作粒度",
+      "evidence_hints": "标注规范 + 抽检精度",
+      "common_pitfalls": "粒度过粗，无法落地业务规则",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": ""
+    },
+    {
+      "id": 27,
+      "dimension": "knowledge-density",
+      "name": "专家校验机制完备性",
+      "definition": "数据集是否经过独立于数据生产与标注环节的领域专家审核",
+      "evidence_hints": "审核流程与记录",
+      "common_pitfalls": "生产方自审，无第三方专家",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": ""
+    },
+    {
+      "id": 28,
+      "dimension": "knowledge-density",
+      "name": "RAG 知识检索就绪",
+      "definition": "知识单元是否具备可检索、可定位、可引用、可追溯的组织形式",
+      "evidence_hints": "知识单元 ID、切分规则、检索测试",
+      "common_pitfalls": "无稳定单元 ID，无法引用回溯",
+      "na_eligible": true,
+      "na_condition": "目标用途不含检索增强或知识问答",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": ""
+    },
+    {
+      "id": 29,
+      "dimension": "deliverable",
+      "name": "数据说明文档完备性",
+      "definition": "是否提供了覆盖全部字段的数据字典，包含字段名称、数据类型、取值范围、业务含义、示例值、是否可为空等元信息；是否提供了数据采集的完整规范文档，包含采集设备/工具、采集环境参数、采集时间窗口、采样策略、质量控制措施等，且文档可追溯至具体采集批次",
+      "evidence_hints": "数据字典、采集规范、批次号",
+      "common_pitfalls": "数据字典与实际字段不一致",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": "补齐全字段数据字典与采集规范（设备、环境、时间窗、采样策略、质控），并回溯到采集批次"
+    },
+    {
+      "id": 30,
+      "dimension": "deliverable",
+      "name": "用例说明数量",
+      "definition": "是否提供了应用场景的完整用例说明，包含用例背景、数据使用方法、预期输出、效果基准、常见问题及解决方案",
+      "evidence_hints": "用例文档",
+      "common_pitfalls": "只有 1 个 happy path 用例",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": "按场景补齐用例说明（背景、方法、预期输出、效果基准、常见问题与解决方案）"
+    },
+    {
+      "id": 31,
+      "dimension": "deliverable",
+      "name": "元数据完整率",
+      "definition": "每条样本是否附带必要元数据，如样本 ID、来源标识、采集时间、采集设备、采集环境、预处理记录、质量评分、版本号等",
+      "evidence_hints": "样本元数据字段 + 抽查统计",
+      "common_pitfalls": "缺来源标识或版本号",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": "按样本补齐元数据（ID、来源标识、采集时间/设备/环境、预处理、质量评分、版本号）"
+    },
+    {
+      "id": 32,
+      "dimension": "deliverable",
+      "name": "术语可理解性",
+      "definition": "文档是否对专业术语进行定义或引用规范术语",
+      "evidence_hints": "术语表",
+      "common_pitfalls": "同一术语多种叫法",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": ""
+    },
+    {
+      "id": 33,
+      "dimension": "deliverable",
+      "name": "质量报告",
+      "definition": "是否提供了由第三方或独立团队出具的质量评估报告",
+      "evidence_hints": "第三方报告",
+      "common_pitfalls": "只有自评报告",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": "引入独立团队或第三方出具质量评估报告，覆盖报告范围与结论"
+    },
+    {
+      "id": 34,
+      "dimension": "ready-to-use",
+      "name": "主流框架兼容性",
+      "definition": "是否原生支持至少 2 种主流深度学习框架的数据格式，且提供格式转换脚本",
+      "evidence_hints": "格式样例 + 转换脚本",
+      "common_pitfalls": "只支持一种框架",
+      "na_eligible": true,
+      "na_condition": "目标用途不是模型训练/微调（如纯归档、纯人工评测基准）",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": "提供至少 2 种主流框架的原生格式样例与格式转换脚本，并实测可加载"
+    },
+    {
+      "id": 35,
+      "dimension": "ready-to-use",
+      "name": "接口标准化",
+      "definition": "是否提供了标准化的数据加载 API，API 参数是否覆盖分片、过滤、采样、批处理等常用操作",
+      "evidence_hints": "加载 API 文档 + 实测",
+      "common_pitfalls": "无分片/采样能力",
+      "na_eligible": true,
+      "na_condition": "同上",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": "提供标准化加载 API（覆盖分片、过滤、采样、批处理）并附实测调用示例"
+    },
+    {
+      "id": 36,
+      "dimension": "ready-to-use",
+      "name": "可直接训练",
+      "definition": "数据集是否无需额外标注、格式转换、字段映射等处理即可直接输入模型训练流程",
+      "evidence_hints": "一条命令跑通训练的记录",
+      "common_pitfalls": "需业务方二次加工",
+      "na_eligible": true,
+      "na_condition": "同上",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": "打通一条命令直接训练的链路并留跑通记录，去除字段映射与二次加工"
+    },
+    {
+      "id": 37,
+      "dimension": "ready-to-use",
+      "name": "分布式训练支持度",
+      "definition": "是否支持分布式场景下的高效数据读取，且分布式加载效率损失率低于 15%",
+      "evidence_hints": "吞吐对比测试（单机 vs 分布式）",
+      "common_pitfalls": "无实测数据，声称支持",
+      "na_eligible": true,
+      "na_condition": "目标训练规模不涉及分布式场景（且已在 `meta` 中说明规模口径）",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": "给出单机与分布式加载吞吐实测，效率损失率控制在 15% 以内并留测试记录"
+    },
+    {
+      "id": 39,
+      "dimension": "ready-to-use",
+      "name": "增量更新支持",
+      "definition": "是否支持增量更新机制（如追加新样本、修正标注、版本差异合并），且增量更新后无需全量重新训练即可保持模型效果连续性",
+      "evidence_hints": "增量更新脚本 + 效果连续性验证",
+      "common_pitfalls": "只能全量重训",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": "实现增量更新机制（追加样本、修正标注、版本差异合并），并验证增量后模型效果连续性"
+    },
+    {
+      "id": 40,
+      "dimension": "ready-to-use",
+      "name": "环境依赖明确性",
+      "definition": "是否明确声明运行环境依赖并提供配套配置说明",
+      "evidence_hints": "依赖清单、镜像、配置说明",
+      "common_pitfalls": "依赖靠口头约定",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": "输出完整依赖清单与配套配置说明，提供可复现环境（镜像或环境文件）"
+    },
+    {
+      "id": 41,
+      "dimension": "compliance",
+      "name": "来源合法性",
+      "definition": "全部数据来源是否具备合法授权链条（如开源协议授权、商业采购合同、用户授权协议、公共数据开放许可）",
+      "evidence_hints": "授权链条清单（逐来源）",
+      "common_pitfalls": "授权链条断档或过期",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": true,
+      "remediation": "逐来源补齐合法授权链条（开源协议、采购合同、用户授权、公共数据开放许可）"
+    },
+    {
+      "id": 42,
+      "dimension": "compliance",
+      "name": "版权声明",
+      "definition": "是否提供了清晰的数据使用许可协议，协议中是否明确约定了使用范围、分发限制、衍生作品要求、署名义务",
+      "evidence_hints": "许可协议全文",
+      "common_pitfalls": "无协议，仅口头授权",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": true,
+      "remediation": "补签数据使用许可协议，明确使用范围、分发限制、衍生作品与署名义务"
+    },
+    {
+      "id": 43,
+      "dimension": "compliance",
+      "name": "商用授权完备",
+      "definition": "是否明确声明支持商业用途，商用授权是否覆盖数据集的全部字段和全部样本，是否存在商用受限的子集或字段",
+      "evidence_hints": "商用授权说明 + 受限子集清单",
+      "common_pitfalls": "声称商用但部分字段受限未标",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": true,
+      "remediation": "明确商用授权覆盖的全部字段与样本，单列商用受限子集"
+    },
+    {
+      "id": 44,
+      "dimension": "compliance",
+      "name": "偏见检测",
+      "definition": "是否完成了性别、年龄、地域、种族、文化、职业等维度的偏见检测，且偏见指标（如人口统计均等性、机会均等性）偏差值是否在行业容忍阈值内",
+      "evidence_hints": "偏见检测报告 + 阈值依据",
+      "common_pitfalls": "只检测单一维度",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": true,
+      "remediation": "完成性别、年龄、地域、种族、文化、职业多维度偏见检测，给出阈值依据与偏差值"
+    },
+    {
+      "id": 45,
+      "dimension": "compliance",
+      "name": "毒化样本过滤",
+      "definition": "是否过滤了包含暴力、色情、仇恨言论、违法信息、虚假信息的有毒样本，过滤应覆盖已知风险类型，且过滤效果应经过人工抽检验证",
+      "evidence_hints": "过滤规则 + 人工抽检记录",
+      "common_pitfalls": "只有规则无抽检",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": true,
+      "remediation": "完善毒化样本过滤规则并做人工抽检验证，覆盖已知风险类型"
+    },
+    {
+      "id": 46,
+      "dimension": "compliance",
+      "name": "对抗稳健性",
+      "definition": "是否对数据进行了对抗样本检测（如对抗性扰动、数据投毒攻击），数据集应经过对抗样本检测流程，检测范围应覆盖已知的对抗攻击类型",
+      "evidence_hints": "对抗检测报告",
+      "common_pitfalls": "未做检测",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": true,
+      "remediation": "执行对抗样本检测（对抗扰动、数据投毒），覆盖已知攻击类型并留报告"
+    },
+    {
+      "id": 47,
+      "dimension": "compliance",
+      "name": "可溯源性",
+      "definition": "数据集中数据是否可以追踪其最初来源，是否可以追踪其从原始形态到最终处理形态的整个转换过程，包括数据经过的清洗、转换、聚合、分析等每一步操作的记录",
+      "evidence_hints": "血缘/转换日志",
+      "common_pitfalls": "只能追到落库，加工过程无记录",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": true,
+      "remediation": "补齐从原始来源到最终形态的每一步加工记录（清洗、转换、聚合、分析）"
+    },
+    {
+      "id": 48,
+      "dimension": "compliance",
+      "name": "匿名化有效性",
+      "definition": "是否采用了 K-匿名、L-多样性、差分隐私等匿名化技术，且匿名化后的数据经重识别攻击测试",
+      "evidence_hints": "匿名化方案 + 重识别测试报告",
+      "common_pitfalls": "只做脱敏未做重识别测试",
+      "na_eligible": true,
+      "na_condition": "数据集不含个人信息（meta.contains_pii = false），匿名化动作无对象",
+      "na_requires_meta": {
+        "contains_pii": false
+      },
+      "compliance": true,
+      "remediation": "采用 K-匿名/差分隐私等匿名化技术，并完成重识别攻击测试"
+    }
+  ],
+  "supplemental_checks": [
+    {
+      "id": "S1",
+      "name": "缺失值处理",
+      "level": 1,
+      "rationale": "L1 原文要求「已完成基础数据治理，包括缺失值处理」，表 3 的 47 项中无对应指标",
+      "check": "是否对缺失值做了显式处理（填充、剔除或显式标注），并留有处理规则与处理前后统计",
+      "evidence_hints": "缺失值统计表、处理规则文档、处理前后样本数对比",
+      "common_pitfalls": "只声明「无缺失值」但无统计证据；或静默丢弃样本未记录",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "remediation": "输出各字段缺失率统计与处理规则（填充/剔除/标注），留处理前后样本数对比"
+    },
+    {
+      "id": "S2",
+      "name": "异常值过滤",
+      "level": 1,
+      "rationale": "L1 原文要求「已完成基础数据治理，包括异常值过滤」，表 3 的 47 项中无对应指标",
+      "check": "是否识别并处理了异常值（格式异常、长度异常、编码异常、取值越界、重复样本），并留有过滤规则与过滤量统计",
+      "evidence_hints": "异常值检测脚本、过滤规则、过滤前后样本数对比、重复样本统计",
+      "common_pitfalls": "只做缺失值处理未做异常值过滤；或过滤了但未记录过滤量",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "remediation": "补齐异常值检测（格式/长度/编码/越界/重复）并留过滤规则与过滤量统计"
+    },
+    {
+      "id": "S3",
+      "name": "个人标识脱敏",
+      "level": 1,
+      "rationale": "L1 原文要求「个人标识脱敏」。指标 48「匿名化有效性」要求 K-匿名/差分隐私 + 重识别攻击测试，语义远重于 L1 的脱敏要求，不能替代",
+      "check": "是否对直接标识符（姓名、手机号、身份证号、邮箱、地址等）做了脱敏处理，并留脱敏规则与抽检记录",
+      "evidence_hints": "脱敏规则文档、PII 扫描结果、抽检记录",
+      "common_pitfalls": "只声明「已脱敏」无扫描证据；或只处理了部分标识符类型",
+      "na_eligible": true,
+      "na_condition": "数据集不含个人信息（meta.contains_pii = false），无标识符可脱敏",
+      "na_requires_meta": {
+        "contains_pii": false
+      },
+      "remediation": "补齐直接标识符脱敏规则与 PII 扫描结果，留抽检记录"
+    },
+    {
+      "id": "S4",
+      "name": "训练/验证/测试集分层与测试集隔离",
+      "level": 3,
+      "rationale": "L3 原文要求「预设训练/验证/测试集分层划分且测试集严格隔离」，表 3 无对应指标",
+      "check": "是否给出划分规则、比例、隔离校验方式，且测试集与训练集无样本泄漏",
+      "evidence_hints": "划分脚本、比例说明、泄漏校验记录",
+      "common_pitfalls": "只有 train split；或划分后未做泄漏校验",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "remediation": "补齐训练/验证/测试划分规则与比例，做样本泄漏校验并留记录"
+    },
+    {
+      "id": "S5",
+      "name": "已知问题清单",
+      "level": 3,
+      "rationale": "L3 原文要求「提供典型用例说明和已知问题清单」，表 3 的 30 只覆盖用例说明",
+      "check": "是否提供已知问题清单，列明问题现象、影响范围、触发条件与规避方式",
+      "evidence_hints": "已知问题清单文件位置",
+      "common_pitfalls": "只有 happy path 用例，无已知问题清单",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "remediation": "补齐已知问题清单（现象、影响范围、触发条件、规避方式）"
+    },
+    {
+      "id": "S6",
+      "name": "容器化部署方案与镜像预装",
+      "level": 4,
+      "rationale": "L4 原文要求「提供容器化部署方案且镜像中预装数据集及全部依赖环境」，表 3 无对应指标",
+      "check": "是否提供容器镜像或构建脚本，且镜像中预装数据集与全部依赖",
+      "evidence_hints": "镜像地址、Dockerfile、构建与运行记录",
+      "common_pitfalls": "只给依赖清单，无镜像；或镜像未预装数据",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "remediation": "提供容器镜像或 Dockerfile，预装数据集与全部依赖，留构建与运行记录"
+    },
+    {
+      "id": "S7",
+      "name": "全链路自动化与持续进化能力",
+      "level": 4,
+      "rationale": "L4 整体描述要求「具备全链路自动化与持续进化能力」，表 3 无对应指标",
+      "check": "是否具备常态化吸纳反馈数据、定期再评估再优化的运营机制，并有机制运行证据",
+      "evidence_hints": "运营机制文档、版本变更日志、定期再评估记录",
+      "common_pitfalls": "有机制文档但无运行证据；或只在首次交付时评估一次",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "remediation": "建立反馈吸纳与定期再评估机制，留版本变更日志与再评估记录"
+    }
+  ],
+  "anchors": {
+    "1": [
+      12,
+      29,
+      "S1",
+      "S2",
+      "S3"
+    ],
+    "2": [
+      26,
+      27,
+      31,
+      41,
+      42,
+      47
+    ],
+    "3": [
+      4,
+      25,
+      30,
+      34,
+      35,
+      37,
+      44,
+      45,
+      46,
+      "S4",
+      "S5"
+    ],
+    "4": [
+      6,
+      25,
+      27,
+      39,
+      40,
+      "S6",
+      "S7"
+    ]
+  },
+  "vetoes": [
+    {
+      "ids": [
+        41
+      ],
+      "cap": 1,
+      "requires_pii": false,
+      "reason": "来源合法性不符合：无合法授权链条，不得进入任何 AI 训练交付"
+    },
+    {
+      "ids": [
+        42,
+        43
+      ],
+      "cap": 2,
+      "requires_pii": false,
+      "reason": "版权声明或商用授权不完备，无法支撑生产级使用"
+    },
+    {
+      "ids": [
+        47
+      ],
+      "cap": 2,
+      "requires_pii": false,
+      "reason": "可溯源性不符合，溯源记录不完整"
+    },
+    {
+      "ids": [
+        44,
+        45,
+        46
+      ],
+      "cap": 2,
+      "requires_pii": false,
+      "reason": "偏见检测/毒化过滤/对抗稳健性未全部完成"
+    },
+    {
+      "ids": [
+        48
+      ],
+      "cap": 2,
+      "requires_pii": true,
+      "reason": "匿名化有效性不符合，且数据含个人信息"
+    }
+  ],
+  "rules": {
+    "max_anchor_exempt_ratio": 0.5,
+    "parallel_shortfall_cap": 1,
+    "anchor_partial_counts": false,
+    "l0_requires_no_processing": true
+  },
+  "dimension_actions": {
+    "场景适配就绪度": "补齐场景清单与各场景样本分布声明，补充边缘/长尾样本采集计划",
+    "AI 任务适配就绪度": "补齐任务输入输出映射与任务要素清单，补充反例/拒答样本并完善轨迹字段",
+    "模型交互就绪度": "补齐模型输入输出对齐与工具调用样例，打通动态检索选样与多轮交互验证依据",
+    "知识密度就绪度": "补齐推理链与关系标注，引入领域专家独立审核并留存审核记录",
+    "交付可理解就绪度": "补齐数据字典、采集规范与用例说明，核对元数据字段完整率与文档版本一致性",
+    "即时可用就绪度": "提供多框架格式样例与转换脚本、标准化加载 API，补齐分层划分与实测吞吐数据",
+    "合规可信就绪度": "补齐授权链条与许可协议，完成偏见/毒化/对抗检测与重识别测试并留档"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "default": "caict-2026",
+  "frameworks": [
+    {
+      "id": "caict-2026",
+      "name": "中国信通院《人工智能高质量数据集建设指南（2026 年）》就绪度评估",
+      "short_name": "信通院 2026",
+      "version": "1.0.0",
+      "status": "stable",
+      "path": "frameworks/caict-2026.json",
+      "language": "zh-CN",
+      "coverage": "7 个一级维度 / 47 项指标 + 7 项补充检查项 / L0–L4 五级",
+      "note": "表 3 原文标注为（部分），序号 1–48 缺 38，实有 47 项。等级锚点、补充检查项与否决项为操作化映射，非信通院发布口径。"
+    },
+    {
+      "id": "fair",
+      "name": "FAIR Guiding Principles（Wilkinson et al. 2016）",
+      "short_name": "FAIR 15 原则",
+      "version": "1.0.0",
+      "status": "stable",
+      "path": "frameworks/fair.json",
+      "language": "en",
+      "graded": false,
+      "coverage": "4 个维度 / 15 条原则 / 不判级",
+      "note": "FAIR 官方只有 15 条原则、无分级模型，故本框架不产出等级。衡量可发现/可访问/可互操作/可重用性，与 AI 就绪度是两个不同问题。"
+    }
+  ]
+}

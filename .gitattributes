@@ -1,0 +1,11 @@
+# 统一换行符，避免 Windows 贡献者产生全文件 diff 噪音。
+# 仓库内一律存 LF；检出时按平台转换。
+* text=auto eol=lf
+
+# 脚本与配置必须严格 LF（CRLF 会让 shebang 失效、让正则里的 $ 匹配到 \r）
+*.py   text eol=lf
+*.json text eol=lf
+*.yml  text eol=lf
+*.yaml text eol=lf
+*.md   text eol=lf
+*.sh   text eol=lf

@@ -1,0 +1,12 @@
+{
+  "id": "agent-trajectory",
+  "name": "Agent 轨迹数据集",
+  "framework": "caict-2026",
+  "description": "记录 Agent 任务执行过程的数据集，含任务目标、环境观察、模型决策、工具调用/动作及执行结果，用于 Agent 训练与评测。",
+  "applies_when": "数据集含可解析的 Agent Trajectory；目标任务为多步骤决策、工具调用或环境交互。",
+  "na_defaults": {
+    "24": "数据集为单模态（文本轨迹），不含 2 个及以上模态"
+  },
+  "meta_defaults": {},
+  "review_note": "本 profile 只预填跨模态对齐。其余项（10/11/16/18/19/20/22/25/28/34/35/36/37）均可能适用，需逐项判断。若轨迹含图像/视频观测，24 应改回适用。"
+}

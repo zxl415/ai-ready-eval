@@ -1,0 +1,251 @@
+{
+  "id": "fair",
+  "name": "FAIR Guiding Principles（Wilkinson et al. 2016）",
+  "short_name": "FAIR 15 原则",
+  "version": "1.0.0",
+  "graded": false,
+  "ungraded_note": "FAIR 官方只发布 4 大原则 15 条细则，**没有定义任何就绪度等级或分级模型**。本框架因此不产出等级——硬造 L0–L4 会让读者误以为存在官方分级口径。输出的是：4 个维度的逐条判定、维度达标概览与整改清单。若需要分级结论，请使用 caict-2026 框架（信通院 L0–L4）。",
+  "source": {
+    "title": "The FAIR Guiding Principles for scientific data management and stewardship",
+    "publisher": "Wilkinson, M. D. et al. (2016), Scientific Data 3:160018",
+    "date": "2016-03",
+    "locator": "doi:10.1038/sdata.2016.18；15 条原则原文见论文 Box 2 / 表 1",
+    "note": "15 条原则的英文表述逐条取自原文，中文为本框架的释义，非官方译本。FAIR 官方不提供分级模型，故 graded=false。"
+  },
+  "disclaimer": "FAIR 原则为国际社区倡议，非强制标准，也非 AI 就绪度专用口径；它衡量的是数据的可发现/可访问/可互操作/可重用性，与「能否直接投入 AI 训练」是两个不同的问题。本框架不产出等级。",
+  "levels": [],
+  "dimensions": [
+    {
+      "id": "findable",
+      "name": "Findable（可发现）",
+      "order": 1
+    },
+    {
+      "id": "accessible",
+      "name": "Accessible（可访问）",
+      "order": 2
+    },
+    {
+      "id": "interoperable",
+      "name": "Interoperable（可互操作）",
+      "order": 3
+    },
+    {
+      "id": "reusable",
+      "name": "Reusable（可重用）",
+      "order": 4
+    }
+  ],
+  "indicators": [
+    {
+      "id": "F1",
+      "dimension": "findable",
+      "name": "持久标识符",
+      "definition": "原文：(meta)data are assigned a globally unique and persistent identifier\n中文：（元）数据被分配全球唯一且持久的标识符",
+      "evidence_hints": "DOI/ARK/Handle 等持久标识符；数据集页面上的 PID",
+      "common_pitfalls": "只有平台内部 ID，平台下线即失效；用 URL 充当标识符",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": "为数据集申请持久标识符（DOI/ARK/Handle），并在元数据中显式声明"
+    },
+    {
+      "id": "F2",
+      "dimension": "findable",
+      "name": "丰富元数据",
+      "definition": "原文：data are described with rich metadata (defined by R1 below)\n中文：数据被丰富的元数据描述（元数据丰富度由 R1 定义）",
+      "evidence_hints": "元数据记录：标题、创建者、日期、格式、主题、覆盖范围、版本等",
+      "common_pitfalls": "只有标题和简介，无结构化元数据",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": "补齐结构化元数据（标题、创建者、日期、格式、主题、覆盖范围、版本）"
+    },
+    {
+      "id": "F3",
+      "dimension": "findable",
+      "name": "元数据含数据标识符",
+      "definition": "原文：metadata clearly and explicitly include the identifier of the data it describes\n中文：元数据中清楚明确地包含其所描述数据的标识符",
+      "evidence_hints": "元数据记录中的 identifier 字段与数据实际 PID 的对应关系",
+      "common_pitfalls": "元数据与数据分离存放，无交叉引用",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": "在元数据中显式写入所描述数据的标识符，并保证可解析"
+    },
+    {
+      "id": "F4",
+      "dimension": "findable",
+      "name": "可检索注册",
+      "definition": "原文：(meta)data are registered or indexed in a searchable resource\n中文：（元）数据在可检索资源中被注册或索引",
+      "evidence_hints": "数据集在数据仓储/目录中的收录记录；仓储的检索接口",
+      "common_pitfalls": "数据只放在个人网盘或内部服务器，无检索入口",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": "将数据集注册到可检索的数据仓储或目录，确保元数据可被检索"
+    },
+    {
+      "id": "A1",
+      "dimension": "accessible",
+      "name": "按标识符可检索",
+      "definition": "原文：(meta)data are retrievable by their identifier using a standardized communications protocol\n中文：（元）数据可通过标准化通信协议按其标识符检索",
+      "evidence_hints": "解析 PID 得到的访问地址；所用协议（HTTP/HTTPS/FTP/OAI-PMH 等）",
+      "common_pitfalls": "只能通过私有协议或人工申请获取",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": "提供基于标准协议（HTTP/HTTPS）的标识符解析与数据获取方式"
+    },
+    {
+      "id": "A1.1",
+      "dimension": "accessible",
+      "name": "协议开放免费",
+      "definition": "原文：the protocol is open, free, and universally implementable\n中文：该协议是开放、免费且可普遍实现的",
+      "evidence_hints": "协议规范名称与版本",
+      "common_pitfalls": "使用需要商业授权的私有传输协议",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": "改用开放、免费、可普遍实现的协议（如 HTTPS）"
+    },
+    {
+      "id": "A1.2",
+      "dimension": "accessible",
+      "name": "认证与授权",
+      "definition": "原文：the protocol allows for an authentication and authorization procedure, where necessary\n中文：该协议在必要时允许认证与授权程序",
+      "evidence_hints": "访问控制说明；认证方式；受控访问的申请流程",
+      "common_pitfalls": "敏感数据无访问控制机制，或全量公开无分级",
+      "na_eligible": true,
+      "na_condition": "数据集为完全公开且不含任何受控内容，无需认证与授权机制",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": "为需要受控访问的数据提供认证与授权机制，并写明申请流程"
+    },
+    {
+      "id": "A2",
+      "dimension": "accessible",
+      "name": "元数据持久可访问",
+      "definition": "原文：metadata are accessible, even when the data are no longer available\n中文：即使数据不再可用，元数据仍然可访问",
+      "evidence_hints": "元数据与数据的分离存储安排；数据下线后元数据的留存策略",
+      "common_pitfalls": "数据与元数据同生共死，数据下线后无任何记录",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": "将元数据与数据分离留存，确保数据下线后元数据仍可访问"
+    },
+    {
+      "id": "I1",
+      "dimension": "interoperable",
+      "name": "正式表示语言",
+      "definition": "原文：(meta)data use a formal, accessible, shared, and broadly applicable language for knowledge representation\n中文：（元）数据使用正式、可访问、共享且广泛适用的知识表示语言",
+      "evidence_hints": "所用格式与模式语言（JSON Schema、CSV+DCAT、RDF/OWL、Parquet schema 等）",
+      "common_pitfalls": "使用私有二进制格式或无模式的自定义文本",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": "采用正式且广泛适用的表示语言（如 JSON Schema、Parquet schema、RDF/OWL）"
+    },
+    {
+      "id": "I2",
+      "dimension": "interoperable",
+      "name": "遵循 FAIR 的词汇表",
+      "definition": "原文：(meta)data use vocabularies that follow FAIR principles\n中文：（元）数据使用遵循 FAIR 原则的词汇表",
+      "evidence_hints": "所用受控词表/本体及其 FAIR 符合性（是否为公开可解析的词汇表）",
+      "common_pitfalls": "字段取值用自由文本，无受控词表",
+      "na_eligible": true,
+      "na_condition": "数据集不含需要受控词表描述的分类字段（全部字段为自由文本或数值）",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": "为分类字段采用公开可解析的受控词表或本体，并注明来源"
+    },
+    {
+      "id": "I3",
+      "dimension": "interoperable",
+      "name": "限定引用",
+      "definition": "原文：(meta)data include qualified references to other (meta)data\n中文：（元）数据包含对其他（元）数据的限定引用",
+      "evidence_hints": "元数据中的关联数据集引用；引用关系是否带语义限定（如 derivedFrom、partOf）",
+      "common_pitfalls": "正文里提到相关数据集但无机器可解析的引用关系",
+      "na_eligible": true,
+      "na_condition": "数据集与其他数据集无任何关联关系（独立数据集）",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": "在元数据中以带语义限定的方式引用关联数据集（如 derivedFrom、partOf）"
+    },
+    {
+      "id": "R1",
+      "dimension": "reusable",
+      "name": "属性丰富准确",
+      "definition": "原文：meta(data) are richly described with a plurality of accurate and relevant attributes\n中文：（元）数据被丰富描述，具有多个准确且相关的属性",
+      "evidence_hints": "元数据属性清单；属性是否准确（与实际数据一致）",
+      "common_pitfalls": "属性稀少或与实际数据不符（如声明的格式与实际不符）",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": "补齐元数据属性并核对准确性，确保与实际数据一致"
+    },
+    {
+      "id": "R1.1",
+      "dimension": "reusable",
+      "name": "清晰许可",
+      "definition": "原文：(meta)data are released with a clear and accessible data usage license\n中文：（元）数据以清晰且可获取的数据使用许可发布",
+      "evidence_hints": "许可文件或许可字段；许可条款是否可解析；各处声明是否一致",
+      "common_pitfalls": "无许可声明；或多处许可声明自相矛盾",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": "提供清晰可获取的许可声明，并确保元数据、许可文件、正文三处一致"
+    },
+    {
+      "id": "R1.2",
+      "dimension": "reusable",
+      "name": "详细溯源",
+      "definition": "原文：(meta)data are associated with detailed provenance\n中文：（元）数据关联详细的溯源信息",
+      "evidence_hints": "溯源记录：来源、采集方式、处理步骤、责任方、时间线",
+      "common_pitfalls": "只有「由某团队整理」一句话，无处理链路",
+      "na_eligible": false,
+      "na_condition": "",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": "补齐溯源记录（来源、采集方式、处理步骤、责任方、时间线）"
+    },
+    {
+      "id": "R1.3",
+      "dimension": "reusable",
+      "name": "符合社区标准",
+      "definition": "原文：(meta)data meet domain-relevant community standards\n中文：（元）数据符合领域相关的社区标准",
+      "evidence_hints": "所遵循的社区标准名称与版本；符合性说明",
+      "common_pitfalls": "未遵循任何领域标准，或声称遵循但未说明具体标准",
+      "na_eligible": true,
+      "na_condition": "该数据领域尚无公认的社区标准可遵循",
+      "na_requires_meta": null,
+      "compliance": false,
+      "remediation": "识别并遵循所在领域的社区标准，在元数据中注明标准名称与版本"
+    }
+  ],
+  "supplemental_checks": [],
+  "anchors": {},
+  "vetoes": [],
+  "rules": {
+    "max_anchor_exempt_ratio": 0.5,
+    "parallel_shortfall_cap": 1,
+    "anchor_partial_counts": false,
+    "l0_requires_no_processing": false
+  },
+  "dimension_actions": {
+    "findable": "补齐持久标识符、结构化元数据与可检索注册",
+    "accessible": "提供标准协议访问方式与元数据留存安排",
+    "interoperable": "采用正式表示语言、受控词表与限定引用",
+    "reusable": "补齐元数据丰富度、许可、溯源与社区标准符合性"
+  }
+}

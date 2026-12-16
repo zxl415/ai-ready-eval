@@ -1,0 +1,329 @@
+{
+  "framework": "fair",
+  "version": "1.0.0",
+  "description": "把 probe.py 的客观测量值映射成 FAIR 15 原则的证据与建议判定。FAIR 官方不判级，探针同样不给等级。",
+  "principles": [
+    "FAIR 衡量可发现/可访问/可互操作/可重用性，与「能否直接投入 AI 训练」是两个不同问题。",
+    "持久标识符（DOI/ARK/Handle）探针无法从本地目录识别——它存在于数据仓储的元数据里，不在数据文件中。因此 F1/F3/F4 的判定上限是「待核实」。",
+    "许可冲突检测对 R1.1 直接可用：探针能交叉核验 frontmatter、许可文件与正文三处声明是否一致。",
+    "needs_human 列出该建议成立前必须由人确认的前提。"
+  ],
+  "rules": [
+    {
+      "id": "F1",
+      "probe": "持久标识符探测（本地目录内）",
+      "requires": ["readme.found"],
+      "all": [{"key": "readme.found", "op": "==", "value": true}],
+      "pass": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针在本目录内未发现持久标识符（DOI/ARK/Handle）的声明。**持久标识符通常由数据仓储分配，存在于仓储元数据而非数据目录内**——探针只能看到本目录，不能据此判不符合。README 字符数 {readme.chars}。",
+        "rationale": "探针能力边界外，判定上限是待核实。"
+      },
+      "fail": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针在本目录内未发现 README，无法检查持久标识符声明。",
+        "rationale": "无文档可查。"
+      },
+      "needs_human": [
+        "数据集是否分配了 DOI/ARK/Handle 等持久标识符？",
+        "标识符是否全球唯一且持久（不是平台内部 ID、不是裸 URL）？",
+        "标识符写在哪里（数据仓储页面、元数据文件、数据卡）？"
+      ]
+    },
+    {
+      "id": "F2",
+      "probe": "元数据丰富度探测",
+      "requires": ["readme.found"],
+      "all": [
+        {"key": "readme.has_field_doc", "op": "==", "value": true},
+        {"key": "readme.has_sample_count", "op": "==", "value": true},
+        {"key": "readme.has_version", "op": "==", "value": true}
+      ],
+      "pass": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针在文档中发现字段说明、样本量、版本声明（README {readme.chars} 字符）。元数据是否「丰富」需对照 R1 的属性清单人工核验——探针只做要素存在性检查。",
+        "rationale": "要素存在，丰富度需人工判断。"
+      },
+      "fail": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针在本目录内发现的元数据要素：字段说明={readme.has_field_doc}，样本量={readme.has_sample_count}，版本={readme.has_version}，许可提及={readme.has_license_mention}，来源声明={readme.has_provenance}。元数据可能存在于本目录之外（数据仓储、catalog）。",
+        "rationale": "探针只能看到本目录，不能据此判不符合。"
+      },
+      "needs_human": [
+        "是否有结构化元数据文件（datapackage.json、DCAT、RDF 等）？",
+        "元数据是否含标题、创建者、日期、格式、主题、覆盖范围、版本？"
+      ]
+    },
+    {
+      "id": "F3",
+      "probe": "元数据与数据标识符的交叉引用",
+      "requires": ["readme.found"],
+      "all": [{"key": "readme.found", "op": "==", "value": true}],
+      "pass": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针无法验证「元数据是否显式包含所描述数据的标识符」——这需要同时访问元数据与数据标识符，二者通常都在数据仓储侧。",
+        "rationale": "探针能力边界外。"
+      },
+      "fail": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针在本目录内未发现可交叉验证的元数据-标识符引用关系。",
+        "rationale": "探针能力边界外。"
+      },
+      "needs_human": ["元数据中是否显式写入了所描述数据的标识符？", "该引用是否可机器解析？"]
+    },
+    {
+      "id": "F4",
+      "probe": "可检索注册探测（本地目录内）",
+      "requires": ["readme.found"],
+      "all": [{"key": "readme.found", "op": "==", "value": true}],
+      "pass": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针无法判断数据集是否已在可检索资源中注册——注册信息在数据仓储/目录侧，不在数据目录内。",
+        "rationale": "探针能力边界外。"
+      },
+      "fail": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针无法访问数据仓储的检索接口，无法判断注册状态。",
+        "rationale": "探针能力边界外。"
+      },
+      "needs_human": ["数据集是否已注册到可检索的数据仓储或目录？", "元数据是否可被该仓储的检索接口索引？"]
+    },
+    {
+      "id": "A1",
+      "probe": "访问协议探测",
+      "requires": ["readme.found"],
+      "all": [{"key": "readme.found", "op": "==", "value": true}],
+      "pass": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针在本目录内无法验证「能否通过标识符按标准协议检索数据」——访问入口在仓储侧。README 中加载用法表述={readme.has_usage}。",
+        "rationale": "探针能力边界外。"
+      },
+      "fail": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针在本目录内无法验证访问协议。",
+        "rationale": "探针能力边界外。"
+      },
+      "needs_human": ["数据能否通过其标识符用标准协议（HTTP/HTTPS）检索到？", "解析标识符后是否直接得到数据访问地址？"]
+    },
+    {
+      "id": "A1.1",
+      "probe": "协议开放性探测",
+      "requires": ["readme.found"],
+      "all": [{"key": "readme.found", "op": "==", "value": true}],
+      "pass": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针无法识别数据传输所用协议——协议由访问入口决定，不在数据文件内。",
+        "rationale": "探针能力边界外。"
+      },
+      "fail": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针无法识别传输协议。",
+        "rationale": "探针能力边界外。"
+      },
+      "needs_human": ["传输协议是什么？", "该协议是否开放、免费、可普遍实现（非私有协议、非需商业授权）？"]
+    },
+    {
+      "id": "A1.2",
+      "probe": "访问控制工件探测",
+      "requires": ["readme.has_pii_statement"],
+      "all": [{"key": "readme.has_pii_statement", "op": "==", "value": true}],
+      "pass": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针在文档中发现隐私/个人信息相关表述。是否需要认证授权机制、以及机制是否完备，探针无法判定。",
+        "rationale": "有表述不等于机制完备。"
+      },
+      "fail": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针在本目录内未发现访问控制相关说明。是否需要认证授权取决于数据敏感度，探针无法判断。",
+        "rationale": "探针能力边界外。"
+      },
+      "needs_human": [
+        "数据是否含敏感或受控内容？若完全公开且无受控内容，本项可判不适用",
+        "若需要受控访问，认证与授权机制是什么？申请流程是否写明？"
+      ]
+    },
+    {
+      "id": "A2",
+      "probe": "元数据与数据分离留存探测",
+      "requires": ["readme.found"],
+      "all": [{"key": "readme.found", "op": "==", "value": true}],
+      "pass": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针在本目录内发现元数据（README {readme.chars} 字符）。元数据是否与数据分离留存、数据下线后是否仍可访问，探针无法判定。",
+        "rationale": "探针能力边界外。"
+      },
+      "fail": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针在本目录内未发现元数据文档，无法判断留存安排。",
+        "rationale": "探针能力边界外。"
+      },
+      "needs_human": ["元数据是否与数据分离存储？", "数据下线后元数据是否仍可访问？由谁保证？"]
+    },
+    {
+      "id": "I1",
+      "probe": "数据格式与模式语言探测",
+      "requires": ["inventory.format_list"],
+      "all": [{"key": "inventory.format_list", "op": "any_in", "value": ["json", "jsonl", "csv", "tsv", "parquet", "arrow", "feather"]}],
+      "pass": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针探测到数据格式 {inventory.format_list}，属正式且广泛适用的表示格式。是否附带正式的模式声明（JSON Schema、Parquet schema、数据字典）探针无法判定。",
+        "rationale": "格式正式，模式声明需人工核验。"
+      },
+      "fail": {
+        "suggest": "不符合",
+        "confidence": "medium",
+        "evidence": "探针探测到数据格式 {inventory.format_list}，未包含正式且广泛适用的表示格式（未解析原因：{data.unparsed_reasons}）。",
+        "rationale": "使用私有二进制格式或无模式的自定义格式。"
+      },
+      "needs_human": ["是否附带正式的模式声明（JSON Schema / Parquet schema / 数据字典）？"]
+    },
+    {
+      "id": "I2",
+      "probe": "受控词表探测",
+      "requires": ["schema.field_types"],
+      "all": [{"key": "schema.field_count", "op": ">", "value": 0}],
+      "pass": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针实测字段 {schema.field_count} 个：{schema.fields}；各字段类型分布 {schema.field_types}。字段取值是否使用受控词表，探针只能看类型无法看取值语义。",
+        "rationale": "探针无法判断取值是否来自受控词表。"
+      },
+      "fail": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针未能解析出结构化字段（{data.unparsed_reasons}），无法检查词表使用情况。",
+        "rationale": "无结构化字段可查。"
+      },
+      "needs_human": [
+        "分类字段的取值是否来自公开可解析的受控词表或本体？",
+        "若全部字段为自由文本或数值、无分类字段，本项可判不适用"
+      ]
+    },
+    {
+      "id": "I3",
+      "probe": "关联引用探测",
+      "requires": ["readme.found"],
+      "all": [{"key": "readme.found", "op": "==", "value": true}],
+      "pass": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针无法判断元数据中是否含对其他数据集的限定引用——引用关系需解析元数据的关联字段。",
+        "rationale": "探针能力边界外。"
+      },
+      "fail": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针在本目录内未发现可解析的关联引用声明。",
+        "rationale": "探针能力边界外。"
+      },
+      "needs_human": [
+        "数据集是否与其他数据集有关联（衍生自、属于、依赖）？",
+        "若完全独立，本项可判不适用",
+        "关联引用是否带语义限定（derivedFrom / partOf 等）且机器可解析？"
+      ]
+    },
+    {
+      "id": "R1",
+      "probe": "元数据属性丰富度与准确性探测",
+      "requires": ["readme.found", "schema.consistency_pct"],
+      "all": [
+        {"key": "readme.has_field_doc", "op": "==", "value": true},
+        {"key": "schema.consistency_pct", "op": ">=", "value": 99.9}
+      ],
+      "pass": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针实测：文档含字段说明，schema 一致性 {schema.consistency_pct}%，字段 {schema.field_count} 个。元数据属性是否「丰富、准确、相关」需人工对照属性清单核验——探针不做此判断。",
+        "rationale": "基础要素存在，丰富度与准确性需人工判断。"
+      },
+      "fail": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针实测：字段说明={readme.has_field_doc}，schema 一致性 {schema.consistency_pct}%，字段覆盖 {schema.field_coverage}。元数据属性丰富度需人工核验。",
+        "rationale": "探针只能做要素存在性检查。"
+      },
+      "needs_human": [
+        "元数据属性清单是什么？是否覆盖标题、创建者、日期、格式、主题、覆盖范围、版本？",
+        "属性是否与实际数据一致（声明的格式、样本量、字段是否与实测相符）？"
+      ]
+    },
+    {
+      "id": "R1.1",
+      "probe": "许可声明一致性交叉核验",
+      "requires": ["license.conflicts"],
+      "all": [{"key": "license.has_conflict", "op": "==", "value": false}],
+      "pass": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针交叉核验未发现许可声明自相矛盾：frontmatter license={license.frontmatter}，许可文件={artifact.license}（{artifact.license_files}），正文许可表述={license.permissive_hints}，非商业限制表述={license.noncommercial_hints}。许可是否「清晰且可获取」仍需人工核验。",
+        "rationale": "未发现矛盾不等于声明清晰完整。"
+      },
+      "fail": {
+        "suggest": "不符合",
+        "confidence": "high",
+        "evidence": "探针交叉核验发现许可声明自相矛盾：{license.conflict_text}（frontmatter license={license.frontmatter}，非商业限制表述={license.noncommercial_hints}，允许商用表述={license.commercial_ok_hints}）。同一交付物内声明冲突，读者无法判断真实授权边界。",
+        "rationale": "许可声明自相矛盾是客观可复算的缺陷，直接违反 R1.1「清晰」。"
+      },
+      "needs_human": ["以哪一处声明为准？需数据提供方书面澄清"]
+    },
+    {
+      "id": "R1.2",
+      "probe": "溯源声明探测",
+      "requires": ["readme.has_provenance"],
+      "all": [{"key": "readme.has_provenance", "op": "==", "value": true}],
+      "pass": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针在文档中发现来源/采集/生成相关表述。溯源是否「详细」（来源、采集方式、处理步骤、责任方、时间线）需人工核验。",
+        "rationale": "有表述不等于记录详细。"
+      },
+      "fail": {
+        "suggest": "不符合",
+        "confidence": "medium",
+        "evidence": "探针在本目录内未发现来源/采集/生成方式声明，也未发现溯源记录文件。",
+        "rationale": "无溯源声明。"
+      },
+      "needs_human": ["溯源记录是否覆盖来源、采集方式、处理步骤、责任方、时间线？", "能否从任一样本追到原始来源？"]
+    },
+    {
+      "id": "R1.3",
+      "probe": "社区标准符合性探测",
+      "requires": ["readme.found"],
+      "all": [{"key": "readme.found", "op": "==", "value": true}],
+      "pass": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针无法判断数据集是否符合领域社区标准——标准因领域而异，需人工识别。",
+        "rationale": "探针能力边界外。"
+      },
+      "fail": {
+        "suggest": "待核实",
+        "confidence": "low",
+        "evidence": "探针无法识别所属领域的社区标准。",
+        "rationale": "探针能力边界外。"
+      },
+      "needs_human": [
+        "该数据领域有哪些公认的社区标准？",
+        "若该领域尚无公认标准，本项可判不适用",
+        "数据集遵循了哪个标准的哪个版本？"
+      ]
+    }
+  ]
+}

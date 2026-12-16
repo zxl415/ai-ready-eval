@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Python ${{ matrix.python-version }} / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python-version: ["3.8", "3.9", "3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: 校验框架与文档漂移
+        run: python scripts/validate_framework.py --check-docs
+
+      - name: 跑全部回归测试
+        run: python tests/run_tests.py
+
+      - name: 验证零第三方依赖
+        run: python tests/check_no_deps.py
+
+  skill-spec:
+    name: SKILL.md 规范与零依赖
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: 校验 SKILL.md frontmatter
+        run: python tests/check_skill_spec.py
+      - name: 校验零第三方依赖
+        run: python tests/check_no_deps.py
