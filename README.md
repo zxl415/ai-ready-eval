@@ -1,5 +1,16 @@
 # ai-ready-eval
 
+**简体中文** | [English](https://github.com/OWNER/ai-ready-eval/blob/main/README_EN.md)
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](tests/check_no_deps.py)
+[![CI](https://github.com/OWNER/ai-ready-eval/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/ai-ready-eval/actions/workflows/ci.yml)
+
+<!-- 上面 CI 徽章里的 OWNER 需换成你的 GitHub 用户名。
+     发布到 PyPI 后可再加：
+     [![PyPI](https://img.shields.io/pypi/v/ai-ready-eval.svg)](https://pypi.org/project/ai-ready-eval/)
+-->
+
 **数据集 AI-Ready 就绪度评估**：自动取证探针 + 可插拔评估框架 + 判级与整改清单。
 
 回答一个问题：**这个数据集能不能直接投入 AI 训练与部署？差在哪？先补什么？**
@@ -12,6 +23,52 @@ python3 scripts/probe.py --path ./data --init assessment.json \
 # 判级出报告
 python3 scripts/score_readiness.py assessment.json --out report.md --json result.json
 ```
+
+## 跑完得到什么
+
+节选自 [`examples/report.md`](examples/report.md)（120 条合成样本，探针自动跑完、未经人工复核）：
+
+```
+## 结论摘要
+
+- 建议等级：L0 原始级（暂定结论）
+- L0 细分：已启动加工，未达 L1——L1 基础治理要素中已有 2 项达到符合或部分符合
+  （12 格式规范性、29 数据说明文档完备性），说明面向 AI 的加工已启动，不属于指南 L0
+  定义的「未进行任何面向 AI 应用的系统化加工处理」；但 L1 锚点未全部达标，仍不判 L1。
+- 关键短板：29 数据说明文档完备性（部分符合·L1 锚点）；S1 缺失值处理（证据不足，
+  阻断升 L1）；S2 异常值过滤（证据不足，阻断升 L1）
+- 证据缺口：40 项
+- 距 L1 的差距：锚点缺口 29、S1、S2、S3
+
+## 维度达标概览
+
+| 一级维度       | 适用 | 符合 | 部分符合 | 不符合 | 待核实 |
+| -------------- | ---- | ---- | -------- | ------ | ------ |
+| 场景适配就绪度 | 6    | 0    | 0        | 0      | 6      |
+| 模型交互就绪度 | 9    | 1    | 0        | 0      | 8      |
+| 交付可理解就绪度 | 5  | 0    | 2        | 0      | 3      |
+| 即时可用就绪度 | 6    | 0    | 0        | 2      | 4      |
+| 合规可信就绪度 | 8    | 0    | 0        | 1      | 7      |
+
+各维度为并联关系，不做加权总分。
+
+## 整改清单（按解锁排序）
+
+| 优先级 | 项                     | 问题                       | 解锁         | 整改动作                                   |
+| ------ | ---------------------- | -------------------------- | ------------ | ------------------------------------------ |
+| P0     | 29 数据说明文档完备性  | 部分符合·L1 锚点           | 升 L1        | 补齐全字段数据字典与采集规范，回溯到采集批次 |
+| P0     | S1 缺失值处理          | 证据不足，阻断升 L1        | 升 L1        | 输出各字段缺失率统计与处理规则，留前后样本数对比 |
+| P0     | 41 来源合法性          | 证据不足·合规否决项        | 解除潜在封顶 | 逐来源补齐合法授权链条                     |
+```
+
+三点值得注意：
+
+- **报告不只给一个等级数字**——同时说明「为什么是这个等级」「离下一级差什么」
+  「哪些是证据不足而非没做」。
+- **大量「待核实」是设计使然**，不是缺陷：探针只产出证据、不产出结论，
+  上例是未经人工复核的初始状态。人工回填 `judgment` 后待核实项才会收敛。
+- **整改清单按解锁排序**，不按编号——先「解除封顶」再「升下一级」，
+  一个 L0 数据集若按编号排，前几条可能是 L4 锚点，读者不知道先补哪个。
 
 **零第三方依赖**——只用 Python 标准库，裸 `python3` 就能跑。框架与探针规则用 JSON 而非 YAML，
 不为了读配置文件引入依赖（skill 会装到各种环境，「装不上」是最常见的失败模式）。
