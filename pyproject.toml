@@ -38,11 +38,11 @@ classifiers = [
 # 零第三方依赖是硬约束：scripts/ 与 tests/ 只用标准库，tests/check_no_deps.py 在 CI 里守这条。
 dependencies = []
 
-# TODO: 仓库地址确定后补上（不要留编造的 URL）
-# [project.urls]
-# Homepage = "https://github.com/<你的用户名>/ai-ready-eval"
-# Repository = "https://github.com/<你的用户名>/ai-ready-eval"
-# Changelog = "https://github.com/<你的用户名>/ai-ready-eval/blob/main/CHANGELOG.md"
+[project.urls]
+Homepage = "https://github.com/zxl415/ai-ready-eval"
+Repository = "https://github.com/zxl415/ai-ready-eval"
+Changelog = "https://github.com/zxl415/ai-ready-eval/blob/main/CHANGELOG.md"
+Issues = "https://github.com/zxl415/ai-ready-eval/issues"
 
 [project.scripts]
 ai-ready-eval = "ai_ready_eval.cli:main"

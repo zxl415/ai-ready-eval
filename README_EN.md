@@ -1,12 +1,12 @@
 # ai-ready-eval
 
-**English** | [简体中文](https://github.com/OWNER/ai-ready-eval/blob/main/README.md)
+**English** | [简体中文](https://github.com/zxl415/ai-ready-eval/blob/main/README.md)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](tests/check_no_deps.py)
-[![CI](https://github.com/OWNER/ai-ready-eval/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/ai-ready-eval/actions/workflows/ci.yml)
+[![CI](https://github.com/zxl415/ai-ready-eval/actions/workflows/ci.yml/badge.svg)](https://github.com/zxl415/ai-ready-eval/actions/workflows/ci.yml)
 
-<!-- Replace OWNER above with your GitHub username. Once published to PyPI, add:
+<!-- Replace zxl415 above with your GitHub username. Once published to PyPI, add:
      [![PyPI](https://img.shields.io/pypi/v/ai-ready-eval.svg)](https://pypi.org/project/ai-ready-eval/)
 -->
 
@@ -193,7 +193,7 @@ Subcommands map one-to-one onto the scripts: `probe` / `init` / `score` / `valid
 
 ```bash
 # skills.sh ecosystem: the CLI detects your agents and installs into the right place
-npx skills add OWNER/ai-ready-eval
+npx skills add zxl415/ai-ready-eval
 
 # or export from the pip package
 ai-ready-eval export-skill ./ai-ready-eval

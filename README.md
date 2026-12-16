@@ -1,12 +1,12 @@
 # ai-ready-eval
 
-**简体中文** | [English](https://github.com/OWNER/ai-ready-eval/blob/main/README_EN.md)
+**简体中文** | [English](https://github.com/zxl415/ai-ready-eval/blob/main/README_EN.md)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](tests/check_no_deps.py)
-[![CI](https://github.com/OWNER/ai-ready-eval/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/ai-ready-eval/actions/workflows/ci.yml)
+[![CI](https://github.com/zxl415/ai-ready-eval/actions/workflows/ci.yml/badge.svg)](https://github.com/zxl415/ai-ready-eval/actions/workflows/ci.yml)
 
-<!-- 上面 CI 徽章里的 OWNER 需换成你的 GitHub 用户名。
+<!-- 上面 CI 徽章里的 zxl415 需换成你的 GitHub 用户名。
      发布到 PyPI 后可再加：
      [![PyPI](https://img.shields.io/pypi/v/ai-ready-eval.svg)](https://pypi.org/project/ai-ready-eval/)
 -->
