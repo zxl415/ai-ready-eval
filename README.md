@@ -23,22 +23,29 @@ python3 scripts/score_readiness.py assessment.json --out report.md --json result
 
 ## 它和同类工具的区别
 
-| | AIDRIN | Snowflake ai-ready-data | **ai-ready-eval** |
+先说清楚：**这是设计取向的差异，不是能力高下。** 三者解决的问题不同，
+本项目也有明显短板（见下表最后一行）。
+
+| | [AIDRIN](https://aidrin.org/) | [Snowflake AI-Ready Data](https://github.com/Snowflake-Labs/ai-ready-data) | **ai-ready-eval** |
 |---|---|---|---|
-| 定位 | PyPI 包 + Web 工具 | 数仓场景的 YAML 声明式检查 | Agent skill + 脚本 |
-| 判级 | 6 支柱量化打分 | 6 因素 62 要求 | **锚点 + 否决项替代加权总分** |
-| 交付态/设计态 | 不区分 | 不区分 | **双轨，结论不可混用** |
-| 证据不足 | 记 0 分 | 记 0 分 | **不判级，出「暂定」** |
-| 不适用项 | 无 | profile 裁剪 | **五态判定 + 条件豁免 + 强制披露** |
-| 多框架 | 单一 | 单一 | **可插拔注册表** |
-| 自动取证 | 100+ 量化算子 | check 返回 0–1 分 | **探针 + 许可冲突交叉核验** |
+| 形态 | PyPI 包 + Web + CLI + MCP + Claude Code skill | 开源 agent skill + 平台内 SQL 检查 | Agent skill + 脚本 + PyPI 包 |
+| 度量方式 | 七维度量化打分 | 6 因素 62 要求，每项 0–1 打分 | **锚点 + 否决项，不打分** |
+| 证据不足时 | 记为低分 | 记为低分 | **不判级，出「暂定」** |
+| 交付态 / 设计态 | 不区分 | 不区分 | **双轨，结论不可混用** |
+| 修复 | 内置 remediation | agent 引导修复（逐步审批） | 只出整改清单，不改数据 |
+| 口径来源 | 学术发表（2024–2025） | 厂商开源标准 | **信通院指南 + FAIR 原文，逐条标注哪些是操作化映射** |
+| 数据格式 | CSV / Excel / JSON / Parquet / HDF5 / Zarr / ROOT | 数仓内 schema / table / column | JSON / JSONL / CSV / TSV / text |
+| **本项目短板** | — | — | **不支持二进制格式（探针如实报「未解析」）；不做 remediation；无 Web UI** |
 
-三条同类项目都没有的机制：
+> 上表据三者公开文档核验于 2026-12-16。竞品在持续演进，若有出入请提 issue 修正。
 
-1. **锚点 + 否决项替代加权总分**。指南明确各维度是并联关系，加权总分会掩盖单维度问题——
+三条与上述两者**取向不同**的选择：
+
+1. **锚点 + 否决项替代打分**。信通院指南明确各维度是并联关系，加权总分会掩盖单维度问题——
    一个合规维度拿 0 分、其余拿满分的数据集，加权后仍可能及格。
+   AIDRIN 与 Snowflake 都采用连续打分制，这是路线差异，不是它们做错了。
 2. **证据不足不判级**。锚点项拿不到证据时只能出「暂定等级」，不得声称已达该级。
-   多数工具把「没证据」直接记 0 分，把「没查」和「没做」混为一谈。
+   打分制天然要把「没证据」折算成分数，本项目认为「没查」和「没做」不该混为一谈。
 3. **交付态与设计态双轨**。评估已交付的数据集实体，和评估尚无交付实体的产品方案，
    是两件事。设计态只能出「支撑上限」，不得写成「数据集达到 Lx」。
 
@@ -120,9 +127,9 @@ python3 scripts/probe.py --path ./data --out measurements.json
 
 ### 真实数据集实跑
 
-对象：`shibing624/alpaca-zh`（HuggingFace 公开中文指令微调集，48818 条 / 33.5 MB）
+对象：`shibing624/alpaca-zh`（HuggingFace 公开中文指令微调集，48818 条 / 33.5 MB）。
 
-探针独立检出一个真实合规缺陷——数据卡自相矛盾：
+探针检出一处许可声明自相矛盾：
 
 ```
 frontmatter:  license: cc-by-4.0              ← 允许商用
@@ -130,8 +137,17 @@ frontmatter:  license: cc-by-4.0              ← 允许商用
                only non-commercial use)"
 ```
 
+**背景**：该矛盾继承自上游 [GPT-4-LLM](https://github.com/Instruction-Tuning-with-GPT-4/GPT-4-LLM)
+项目的数据卡，`alpaca-zh` 的 README 自 2023-05 起未再更新（核验于 2026-12-16）。
+这类「机器读的 frontmatter 与人读的正文各说各话」在公开数据集里并不罕见——
+两者本来就服务不同读者，不一致时不会自动报错。**点名不是为了批评该项目，
+而是因为它是探针能独立发现真实问题的可核验实例。**
+
 PII 粗筛 81 次命中，经分类后仅 17 项待核验（占位符 53 / 技术示例 11），
 逐条核验均为 `john@example.com`、子网掩码、浮点数字符串等，**无真实个人信息**。
+
+> 该次实跑的完整产出未随仓库提交（含数据集细节）。可复现的示例见
+> [`examples/`](examples/)——120 条合成样本 + 完整评估报告。
 
 ---
 
@@ -267,9 +283,12 @@ ai-ready-eval score assessment.json --out report.md --json result.json
 
 **skill 形态**——Agent 平台，把整个目录放进 skills 目录即可（`SKILL.md` 遵循
 [Agent Skills 规范](https://agentskills.io/specification)，frontmatter 只含 `name` 与 `description`）。
-从 pip 包一键导出：
 
 ```bash
+# skills.sh 生态：CLI 自动识别本机 agent 并装到对应目录
+npx skills add <owner>/ai-ready-eval
+
+# 或从 pip 包一键导出
 ai-ready-eval export-skill ./ai-ready-eval
 ```
 
