@@ -1,18 +1,22 @@
 __pycache__/
 *.py[cod]
 *.egg-info/
+build/
+dist/
 .venv/
 venv/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
 
-# 评估产出（可能含真实数据，不应提交）
-assessment*.json
-result*.json
-report*.md
-measurements.json
-probe-*.json
+# 评估产出（可能含真实数据，不应提交）。
+# 只在仓库根匹配——不带前导斜杠的模式会命中任意层级，
+# 曾因此误伤 references/report-template.md 这类源文件。
+/assessment*.json
+/result*.json
+/report*.md
+/measurements.json
+/probe-*.json
 
 # 但保留示例
 !examples/*.json

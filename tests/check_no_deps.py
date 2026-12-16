@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""验证 scripts/ 与 tests/ 零第三方依赖（只用标准库）。
+"""验证全仓库 Python 文件零第三方依赖（只用标准库）。
 
 这是可移植性的硬约束：skill 会装到各种环境，为了读配置文件或跑测试引入依赖，
 会让「装不上」成为最常见的失败模式。
+
+扫描范围覆盖 scripts/、tests/ 与仓库根（根下是 pip 形态的 __init__.py / cli.py /
+__main__.py）——pip 形态与 skill 形态必须守同一条约束。
 
 兼容 Python 3.7+：3.10 之前没有 sys.stdlib_module_names，用内置清单兜底。
 """
@@ -32,13 +35,14 @@ LOCAL = {"framework", "probe", "validate_framework",
 
 problems = []
 scanned = 0
-for d in ("scripts", "tests"):
+# "." 扫的是根层文件，不递归，不会碰到 build/ 之类的目录
+for d in ("scripts", "tests", "."):
     if not os.path.isdir(d):
         continue
     for fn in sorted(os.listdir(d)):
         if not fn.endswith(".py"):
             continue
-        p = os.path.join(d, fn)
+        p = os.path.normpath(os.path.join(d, fn))
         scanned += 1
         with open(p, encoding="utf-8") as f:
             tree = ast.parse(f.read())

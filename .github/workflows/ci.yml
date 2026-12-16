@@ -43,3 +43,34 @@ jobs:
         run: python tests/check_skill_spec.py
       - name: 校验零第三方依赖
         run: python tests/check_no_deps.py
+
+  package:
+    name: 打包与 pip 形态验证
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 构建 wheel
+        run: python -m pip install --upgrade build && python -m build --wheel
+
+      # 验证 pip 形态真能用：装包后数据文件必须随包就位，
+      # 否则 framework.py 里 ROOT = dirname(scripts/) 的定位会找不到框架。
+      - name: 安装并验证 CLI
+        run: |
+          python -m pip install dist/*.whl
+          ai-ready-eval --version
+          ai-ready-eval validate --check-docs
+          ai-ready-eval export-skill ./exported-skill
+
+      # 验证导出的 skill 脱离 pip 包也能独立运行——双形态的闭环
+      - name: 验证导出的 skill 可独立运行
+        run: python ./exported-skill/scripts/validate_framework.py --check-docs
+
+      - name: 上传 wheel
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-ready-eval-wheel
+          path: dist/*.whl

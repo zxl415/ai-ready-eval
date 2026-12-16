@@ -16,6 +16,9 @@ python3 scripts/score_readiness.py assessment.json --out report.md --json result
 **零第三方依赖**——只用 Python 标准库，裸 `python3` 就能跑。框架与探针规则用 JSON 而非 YAML，
 不为了读配置文件引入依赖（skill 会装到各种环境，「装不上」是最常见的失败模式）。
 
+也可以当命令行工具装：`pip install ai-ready-eval` 后用 `ai-ready-eval probe ...`，
+子命令参数与脚本完全一致，详见[安装](#安装)。两种形态共用同一份源，不会漂移。
+
 ---
 
 ## 它和同类工具的区别
@@ -185,6 +188,10 @@ PII 粗筛 81 次命中，经分类后仅 17 项待核验（占位符 53 / 技�
 ```
 ai-ready-eval/
 ├── SKILL.md                    # skill 入口（Agent Skills 规范）
+├── pyproject.toml              # pip 形态打包配置（零依赖声明）
+├── __init__.py                 # 包入口：把 scripts/ 加入 sys.path
+├── cli.py                      # ai-ready-eval 命令：子命令分发
+├── __main__.py                 # python -m ai_ready_eval
 ├── frameworks/                 # 指标体系唯一事实源
 │   ├── registry.json           # 框架清单与默认框架
 │   ├── caict-2026.json         # 信通院 2026（判级 L0–L4）
@@ -205,12 +212,15 @@ ai-ready-eval/
 │   ├── init_assessment.py      # 生成评估骨架
 │   ├── probe.py                # 自动取证探针
 │   ├── score_readiness.py      # 判级与报告
-│   └── validate_framework.py   # 框架/profile/文档漂移校验
+│   ├── validate_framework.py   # 框架/profile/文档漂移校验
+│   └── export_skill.py         # 导出 skill 形态
 └── tests/
     ├── run_tests.py            # 自建测试数据，跑全部回归
     ├── test_grading.py         # 判级回归（19 场景）
     ├── test_fair.py            # FAIR 与不判级模式（13 场景）
-    └── test_probe.py           # 探针纪律（18 场景）
+    ├── test_probe.py           # 探针纪律（18 场景）
+    ├── check_no_deps.py        # 零第三方依赖守卫（覆盖 scripts/、tests/ 与根）
+    └── check_skill_spec.py     # SKILL.md frontmatter 规范校验
 ```
 
 **脚本不硬编码任何指标编号**——指标、锚点、否决项、适用性条件全部从框架文件读取。
@@ -236,15 +246,42 @@ python3 tests/run_tests.py grading      # 只跑判级回归
 
 ## 安装
 
-作为 Agent Skill：把整个目录放进 skills 目录即可（`SKILL.md` 遵循
-[Agent Skills 规范](https://agentskills.io/specification)，frontmatter 只含 `name` 与 `description`）。
+两种形态共用同一份源，按场景选。要求 Python 3.8+，**无其他依赖**。
 
-作为独立工具：需要 Python 3.7+，无其他依赖。
+**pip 形态**——本地命令行：
+
+```bash
+pip install ai-ready-eval        # PyPI
+# 或从仓库装
+pip install .
+
+ai-ready-eval probe --path ./data --init assessment.json
+ai-ready-eval score assessment.json --out report.md --json result.json
+```
+
+子命令与脚本一一对应：`probe` / `init` / `score` / `validate` / `export-skill`，
+参数完全一致，`ai-ready-eval probe --help` 逐个查看。
+
+> 子命令的 `--version` 指**评估对象（数据集）的版本号**，不是包版本；
+> 包版本用 `ai-ready-eval --version`。
+
+**skill 形态**——Agent 平台，把整个目录放进 skills 目录即可（`SKILL.md` 遵循
+[Agent Skills 规范](https://agentskills.io/specification)，frontmatter 只含 `name` 与 `description`）。
+从 pip 包一键导出：
+
+```bash
+ai-ready-eval export-skill ./ai-ready-eval
+```
+
+或直接 clone 仓库：
 
 ```bash
 git clone <repo> && cd ai-ready-eval
 python3 scripts/probe.py --help
 ```
+
+两种形态不会漂移：pip 包只是把仓库原样装进 `site-packages`，`scripts/` 与
+`frameworks/` 保持兄弟目录，脚本里的数据定位逻辑无需区分形态。
 
 ---
 

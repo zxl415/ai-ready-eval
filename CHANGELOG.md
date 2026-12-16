@@ -1,3 +1,55 @@
+## v1.4.0 — PyPI 双形态
+
+### 新增：pip 形态
+
+`pip install ai-ready-eval` 后提供单一命令 + 五个子命令：
+
+| 子命令 | 对应脚本 |
+| --- | --- |
+| `probe` | `scripts/probe.py` |
+| `init` | `scripts/init_assessment.py` |
+| `score` | `scripts/score_readiness.py` |
+| `validate` | `scripts/validate_framework.py` |
+| `export-skill` | `scripts/export_skill.py` |
+
+子命令只把参数原样转交给脚本，不重新实现任何逻辑，两种形态因此不会漂移。
+
+**打包方案（现有脚本零改动）**：`pyproject.toml` 用 `package-dir` 把仓库根映射为包
+`ai_ready_eval`，`frameworks/`、`probes/`、`profiles/`、`references/`、`scripts/`、
+`SKILL.md`、`LICENSE` 全部用 `package-data` 挂载——**不需要往数据目录塞 `__init__.py`**，
+skill 形态的仓库结构保持干净。
+
+包内 `scripts/` 与 `frameworks/` 仍是兄弟目录，所以 `framework.py` 里
+`ROOT = dirname(scripts/)` 的数据定位逻辑在两种形态下都成立，无需区分形态。
+脚本里的顶层 import（`from framework import ...`）由 `__init__.py` 把 `scripts/`
+加入 `sys.path` 解决，同样无需改成相对 import。
+
+### 新增：`export-skill`——双形态的落地点
+
+`ai-ready-eval export-skill ./my-skill` 把 skill 运行所需的 23 个文件整套导出：
+`SKILL.md`、`LICENSE`（MIT 要求分发时保留版权与许可声明）、`scripts/`、`frameworks/`、
+`probes/`、`profiles/`、`references/`。`examples/`、`tests/`、CI 配置属于仓库工程，不随 skill 分发。
+
+pip 包是唯一事实源，skill 是它的导出物。目标目录非空时拒绝写入，需 `--force`；
+`--dry-run` 只列出将复制的文件。
+
+### 修复：`.gitignore` 误伤源文件
+
+`report*.md` 规则不带前导斜杠，会命中任意层级，因此 **`references/report-template.md`
+（6.0K，评估报告模板，skill 运行时需要）一直被忽略，从未进入仓库**。已把产出忽略规则
+收窄到仓库根（`/report*.md` 等），并补上 `build/`、`dist/`。
+
+### 变更
+
+- `tests/check_no_deps.py` 扫描范围从 `scripts/` + `tests/` 扩到仓库根
+  （12 → 15 个文件），pip 形态与 skill 形态守同一条零依赖约束。
+- README「安装」改写为两种形态；Python 版本要求从 3.7+ 统一为 **3.8+**
+  （与 CI 矩阵、`requires-python` 一致）。
+- CI 新增 `package` job：构建 wheel → 安装 → 跑 `validate --check-docs` →
+  `export-skill` → 用导出的 skill 独立跑一次校验，并上传 wheel 产物。
+
+---
+
 ## v1.3.0 — 自动取证探针 + FAIR 框架
 
 ### 新增：自动取证探针（`scripts/probe.py`）

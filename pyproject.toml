@@ -1,0 +1,68 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-ready-eval"
+version = "1.4.0"
+description = "数据集 AI-Ready 就绪度评估：自动取证探针 + 可插拔评估框架 + 判级与整改清单"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "johngrady", email = "johngrady@126.com" }]
+keywords = [
+    "dataset",
+    "ai-readiness",
+    "data-quality",
+    "evaluation",
+    "fair",
+    "llm",
+    "training-data",
+    "agent-skill",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Quality Assurance",
+]
+# 零第三方依赖是硬约束：scripts/ 与 tests/ 只用标准库，tests/check_no_deps.py 在 CI 里守这条。
+dependencies = []
+
+# TODO: 仓库地址确定后补上（不要留编造的 URL）
+# [project.urls]
+# Homepage = "https://github.com/<你的用户名>/ai-ready-eval"
+# Repository = "https://github.com/<你的用户名>/ai-ready-eval"
+# Changelog = "https://github.com/<你的用户名>/ai-ready-eval/blob/main/CHANGELOG.md"
+
+[project.scripts]
+ai-ready-eval = "ai_ready_eval.cli:main"
+
+[tool.setuptools]
+# 仓库根即包目录：__init__.py 与 cli.py 在根，scripts/ 等数据目录用 package-data 挂载，
+# 因此不需要往 frameworks/、probes/ 这类数据目录里塞 __init__.py（会污染 skill 形态）。
+packages = ["ai_ready_eval"]
+
+[tool.setuptools.package-dir]
+ai_ready_eval = "."
+
+[tool.setuptools.package-data]
+ai_ready_eval = [
+    "SKILL.md",
+    "LICENSE",
+    "scripts/*.py",
+    "frameworks/*.json",
+    "frameworks/*.md",
+    "probes/*.json",
+    "profiles/*.json",
+    "references/*.md",
+]
