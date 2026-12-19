@@ -13,6 +13,12 @@ import ast
 import os
 import sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                os.pardir, "scripts"))
+from _stdio import enable_utf8_stdio  # noqa: E402
+
+enable_utf8_stdio()
+
 # Python 3.10+ 有权威清单；更早版本用保守白名单
 if hasattr(sys, "stdlib_module_names"):
     STDLIB = set(sys.stdlib_module_names)
@@ -29,9 +35,10 @@ else:
 
 # 本仓库内部模块
 LOCAL = {"framework", "probe", "validate_framework",
-         "init_assessment", "score_readiness",
+         "init_assessment", "score_readiness", "export_skill",
+         "_stdio",
          "test_grading", "test_fair", "test_probe", "run_tests",
-         "check_no_deps"}
+         "check_no_deps", "check_skill_spec"}
 
 problems = []
 scanned = 0

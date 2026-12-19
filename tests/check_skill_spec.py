@@ -9,6 +9,12 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                os.pardir, "scripts"))
+from _stdio import enable_utf8_stdio  # noqa: E402
+
+enable_utf8_stdio()
+
 ALLOWED = {"name", "description", "license", "compatibility",
            "metadata", "allowed-tools"}
 MAX_DESC = 1024

@@ -23,10 +23,13 @@ import sys
 from collections import OrderedDict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _stdio import enable_utf8_stdio  # noqa: E402
 from framework import (  # noqa: E402
     FrameworkError, load_framework, normalize_id, sort_key,
     PASS, PARTIAL, FAIL, UNKNOWN, NA, UNJUDGED, JUDGMENTS,
 )
+
+enable_utf8_stdio()
 
 
 def normalize(raw):

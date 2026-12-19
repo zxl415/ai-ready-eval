@@ -25,9 +25,12 @@ import sys
 from datetime import date
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _stdio import enable_utf8_stdio  # noqa: E402
 from framework import (  # noqa: E402
     FrameworkError, load_framework, list_frameworks, ROOT, sort_key,
 )
+
+enable_utf8_stdio()
 
 PROFILES_DIR = os.path.join(ROOT, "profiles")
 

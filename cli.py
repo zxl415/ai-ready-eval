@@ -9,6 +9,9 @@ import importlib
 import sys
 
 from . import __version__
+from _stdio import enable_utf8_stdio
+
+enable_utf8_stdio()
 
 # (子命令名, scripts/ 下的模块名, 一句话说明)
 COMMANDS = (

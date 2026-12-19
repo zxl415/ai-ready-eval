@@ -1,3 +1,43 @@
+## v1.4.1 — Windows 输出编码与 CI 矩阵
+
+### 修复：Windows 管道下输出中文与 ✓/✗ 直接崩溃
+
+Windows 上 Python 的 stdout 接真控制台时是 UTF-8，但**被重定向到管道或文件时
+退化成 locale 代码页（cp1252 / cp936）**。本项目输出大量中文与 `✓` / `✗`，
+在 cp1252 下 `print` 直接抛：
+
+```
+UnicodeEncodeError: 'charmap' codec can't encode character '\u2713' in position 0
+```
+
+这不是逻辑缺陷，但用户看到的是崩溃——CI 的 5 个 Windows job 全部因此失败。
+
+新增 `scripts/_stdio.py`，在每个入口调用一次 `enable_utf8_stdio()`，把
+stdout/stderr 重配为 UTF-8。该函数**任何情况下都不抛异常**：没有 `reconfigure`
+的流（`io.StringIO`、Python < 3.7）、已关闭或已 detach 的流一律静默跳过——
+它只负责让输出别成为失败原因，不改变任何评估逻辑。
+
+不靠 `PYTHONIOENCODING=utf-8` 环境变量，是因为那要求每个用户、每个 CI、
+每个 agent 在调用前都记得设变量；skill 会装到各种环境，入口自己兜住更可靠。
+
+同时给跨进程调用补上显式 `encoding="utf-8", errors="replace"`
+（`probe.py` 调 `init_assessment.py`、三个测试套件调脚本），避免父进程用
+locale 解码子进程的 UTF-8 输出。
+
+### 修复：ubuntu-latest 已无 Python 3.8 / 3.9
+
+`ubuntu-latest` 已推进到 26.04，而 `actions/python-versions` 不提供 26.04 的
+3.8 / 3.9 构建，setup-python 直接报
+`The version '3.9' with architecture 'x64' was not found for Ubuntu 26.04`。
+
+CI 矩阵用 `exclude` + `include` 把这两格改到 `ubuntu-24.04`，其余版本仍在
+最新镜像上验证——矩阵仍是 15 格，覆盖面不变。
+
+### 验证
+
+50 个回归场景、框架校验、SKILL 规范校验、零第三方依赖（扫描范围 16 个文件）、
+导出的 skill 脱离 pip 包独立运行、pip 形态 CLI 子命令，全部通过。
+
 ## v1.4.0 — PyPI 双形态
 
 ### 新增：pip 形态

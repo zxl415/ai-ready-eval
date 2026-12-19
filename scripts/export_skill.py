@@ -15,6 +15,11 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
+sys.path.insert(0, HERE)
+from _stdio import enable_utf8_stdio  # noqa: E402
+
+enable_utf8_stdio()
+
 ITEMS = ("SKILL.md", "LICENSE", "scripts", "frameworks", "probes", "profiles", "references")
 SKIP_DIRS = {"__pycache__"}
 SKIP_SUFFIX = (".pyc", ".pyo")

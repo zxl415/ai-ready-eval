@@ -19,7 +19,7 @@
 import os
 import sys
 
-__version__ = "1.4.0"
+__version__ = "1.4.1"
 
 _SCRIPTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "scripts")
 if _SCRIPTS not in sys.path:

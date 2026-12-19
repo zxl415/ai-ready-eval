@@ -6,6 +6,9 @@ PY = sys.executable
 SK = sys.argv[1]
 W = sys.argv[2]
 SCORE = os.path.join(SK, "scripts", "score_readiness.py")
+sys.path.insert(0, os.path.join(SK, "scripts"))
+from _stdio import enable_utf8_stdio  # noqa: E402
+enable_utf8_stdio()
 
 base = json.load(open(os.path.join(W, "a.json"), encoding="utf-8"))
 ALL = [it["id"] for it in base["items"]]

@@ -6,6 +6,9 @@ SK, W = sys.argv[1], sys.argv[2]
 PY = sys.executable
 INIT = os.path.join(SK, "scripts", "init_assessment.py")
 SCORE = os.path.join(SK, "scripts", "score_readiness.py")
+sys.path.insert(0, os.path.join(SK, "scripts"))
+from _stdio import enable_utf8_stdio  # noqa: E402
+enable_utf8_stdio()
 results = []
 
 def check(name, cond, detail=""):
@@ -13,7 +16,8 @@ def check(name, cond, detail=""):
     print("%s %-52s %s" % ("✓" if cond else "✗", name, detail))
 
 def run(*args):
-    return subprocess.run([PY] + list(args), capture_output=True, text=True)
+    return subprocess.run([PY] + list(args), capture_output=True, text=True,
+                          encoding="utf-8", errors="replace")
 
 def fresh(name):
     p = os.path.join(W, name)

@@ -19,10 +19,13 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _stdio import enable_utf8_stdio  # noqa: E402
 from framework import (  # noqa: E402
     FrameworkError, Framework, load_framework, list_frameworks,
     resolve_framework_path, ROOT, sort_key, normalize_id, _read_json,
 )
+
+enable_utf8_stdio()
 
 PROFILES_DIR = os.path.join(ROOT, "profiles")
 

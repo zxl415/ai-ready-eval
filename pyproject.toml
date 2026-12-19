@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ai-ready-eval"
-version = "1.4.0"
+version = "1.4.1"
 description = "数据集 AI-Ready 就绪度评估：自动取证探针 + 可插拔评估框架 + 判级与整改清单"
 readme = "README.md"
 requires-python = ">=3.8"

@@ -37,7 +37,10 @@ ROOT = os.path.dirname(HERE)
 PROBES_DIR = os.path.join(ROOT, "probes")
 
 sys.path.insert(0, HERE)
+from _stdio import enable_utf8_stdio  # noqa: E402
 from framework import FrameworkError, load_framework, sort_key  # noqa: E402
+
+enable_utf8_stdio()
 
 # ---------------------------------------------------------------- 常量
 
@@ -1019,7 +1022,8 @@ def main():
             cmd += ["--evaluator", args.evaluator]
         if args.mode:
             cmd += ["--mode", args.mode]
-        r = subprocess.run(cmd, capture_output=True, text=True)
+        r = subprocess.run(cmd, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace")
         if r.returncode != 0:
             print(r.stdout)
             print(r.stderr, file=sys.stderr)

@@ -18,6 +18,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SK = os.path.dirname(HERE)
 PY = sys.executable
 
+sys.path.insert(0, os.path.join(SK, "scripts"))
+from _stdio import enable_utf8_stdio  # noqa: E402
+
+enable_utf8_stdio()
+
 SUITES = ("grading", "fair", "probe")
 
 

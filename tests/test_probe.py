@@ -6,6 +6,8 @@ SK, W = sys.argv[1], sys.argv[2]
 PY = sys.executable
 PROBE = os.path.join(SK, "scripts", "probe.py")
 sys.path.insert(0, os.path.join(SK, "scripts"))
+from _stdio import enable_utf8_stdio  # noqa: E402
+enable_utf8_stdio()
 from probe import scan_pii, collect_texts, _classify_hit, detect_license_conflicts
 results = []
 
@@ -14,7 +16,8 @@ def check(name, cond, detail=""):
     print("%s %-54s %s" % ("✓" if cond else "✗", name, detail))
 
 def run(*args):
-    return subprocess.run([PY, PROBE] + list(args), capture_output=True, text=True)
+    return subprocess.run([PY, PROBE] + list(args), capture_output=True, text=True,
+                          encoding="utf-8", errors="replace")
 
 def classify(text, key, pat):
     import re

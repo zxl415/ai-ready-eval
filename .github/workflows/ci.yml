@@ -15,6 +15,20 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
         python-version: ["3.8", "3.9", "3.10", "3.11", "3.12"]
+        exclude:
+          # ubuntu-latest 已推进到 26.04，而 actions/python-versions 不提供
+          # 26.04 的 3.8 / 3.9 构建（报 "version '3.9' with architecture 'x64'
+          # was not found for Ubuntu 26.04"）。这两格改在 24.04 上跑，
+          # 其余版本仍在最新镜像上验证。
+          - os: ubuntu-latest
+            python-version: "3.8"
+          - os: ubuntu-latest
+            python-version: "3.9"
+        include:
+          - os: ubuntu-24.04
+            python-version: "3.8"
+          - os: ubuntu-24.04
+            python-version: "3.9"
     steps:
       - uses: actions/checkout@v4
 
